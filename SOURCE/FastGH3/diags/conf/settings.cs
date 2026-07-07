@@ -273,7 +273,7 @@ public partial class settings : Form
 		NoStartupMsg,
 		ExitOnSongEnd,
 		DebugMenu,
-		KeyboardMode,
+		Autostart,
 		Windowed,
 		Borderless,
 		NoIntro,
@@ -393,7 +393,7 @@ public partial class settings : Form
 			tLb.SetItemCheckState((int)t.NoParticles, state);
 		}
 		// MAKE INTO ARRAY AND FOR LOOP
-		tLb.SetItemChecked((int)t.KeyboardMode, Launcher.cfg("Player", "Autostart", 1) == 0); // autolaunch_startnow
+		tLb.SetItemChecked((int)t.Autostart, Launcher.cfg("Player", "Autostart", 1) == 1); // autolaunch_startnow
 		tLb.SetItemChecked((int)t.Performance, Launcher.cfg("Player", t.Performance.ToString(), 0) == 1); // Cheat_PerformanceMode
 		tLb.SetItemChecked((int)t.NoIntro, Launcher.cfg("Player", t.NoIntro.ToString(), 0) == 1); // disable_intro
 		tLb.SetItemChecked((int)t.NoFail, Launcher.cfg("Player", t.NoFail.ToString(), 0) == 1); // Cheat_NoFail
@@ -852,10 +852,8 @@ public partial class settings : Form
 			case t.Precision: // Cheat_PrecisionMode
 			case t.EarlySustains: // anytime_sustain_activation
 			case t.NoFail: // Cheat_NoFail
+			case t.Autostart: // autolaunch_startnow
 				TI("Player", tStr(e.Index), e.NewValue == CheckState.Checked);
-				break;
-			case t.KeyboardMode:
-				TI("Player", "Autostart", e.NewValue == CheckState.Unchecked); // autolaunch_startnow
 				break;
 			case t.NoParticles:
 				int disable_particles = 0;

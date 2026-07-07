@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project outputDir="..\..\" baseDir="..\..\" xmlns="http://confuser.codeplex.com">
+	<module path="FastGH3.exe">
+		<rule pattern="true" inherit="false">
+			<protection id="rename">
+				<argument name="mode" value="sequential"/>
+				<argument name="flatten" value="true"/>
+				<argument name="renPublic" value="true"/>
+			</protection>
+		</rule>
+	</module>
+</project>

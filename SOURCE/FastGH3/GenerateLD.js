@@ -83,6 +83,33 @@ const reslist = {
 			"FASTGH3 BACKGROUND PREVIEW™©®\n" +
 			""
 	},
+	tB: {
+		ascii: true,
+		splitter: '\n',
+		string: `Song caching
+Verbose logging
+Preserve log
+Disable Vsync
+No startup message
+Exit on song end
+Debug menu
+Autostart
+Windowed
+Borderless
+No intro
+No particles
+No fail
+No HUD
+FC mode
+Easy expert
+Precision
+Performance
+Disable shake
+Background video
+Hide hit gems
+Early sustain activation
+No note streak notif`
+	},
 	sctn: {
 		ascii: true, // fix plain unicode string output
 		splitter: '\n',

@@ -1230,9 +1230,10 @@ public static partial class Launcher
 				FSPcolor = ConsoleColor.Magenta;
 			if (arg0.StartsWith("-")) // non main routines
 			{
-				switch (arg0.Substring(1).ToLower())
+				//print(arg0.Substring(1).ToLower() == "-settings".Substring(1).ToLower()); == FALSE, HOW???!?!?!
+				switch (arg0.ToLower())
 				{
-					case "settings":
+					case "-settings":
 						// muh classic theme
 						//Application.VisualStyleState = System.Windows.Forms.VisualStyles.VisualStyleState.NoneEnabled;
 						if (!isTTY && !vb)
@@ -1241,7 +1242,7 @@ public static partial class Launcher
 						new settings().ShowDialog();
 						// settings file 31kb
 						return 0;
-					case "shuffle":
+					case "-shuffle":
 						// 0.5-1 kb
 						Console.WriteLine(T[101]);
 						List<string> paths, files;
@@ -1281,7 +1282,7 @@ public static partial class Launcher
 						print("Choosing: " + files[choose]);
 						return sub(files[choose]);
 						//die();
-					case "gfxswap":
+					case "-gfxswap":
 						// 0.5-1 kb?
 						// TODO: replace SCN with one that has the name of the .tex
 						if (args.Length < 3)
