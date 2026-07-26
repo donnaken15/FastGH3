@@ -429,35 +429,35 @@ script update_hud_lefty_notes
 	spawnscriptnow remove_hud_lefty_notes params = {other_player_status = <other_player_status>}
 endscript
 
-script addallattacks1
-	Change \{StructureName = player2_status lefty_notes = 50}
-	update_battle_alert_icon \{player_status = player2_status}
-endscript
-
-script addallattacks2
-	Change \{StructureName = player2_status double_notes = 50}
-	update_battle_alert_icon \{player_status = player2_status}
-endscript
-
-script addallattacks3
-	Change \{StructureName = player2_status diffup_notes = 50}
-	update_battle_alert_icon \{player_status = player2_status}
-endscript
-
-script suballattacks1
-	Change \{StructureName = player2_status lefty_notes = 0}
-	update_battle_alert_icon \{player_status = player2_status}
-endscript
-
-script suballattacks2
-	Change \{StructureName = player2_status double_notes = 0}
-	update_battle_alert_icon \{player_status = player2_status}
-endscript
-
-script suballattacks3
-	Change \{StructureName = player2_status diffup_notes = 0}
-	update_battle_alert_icon \{player_status = player2_status}
-endscript
+//script addallattacks1
+//	Change \{StructureName = player2_status lefty_notes = 50}
+//	update_battle_alert_icon \{player_status = player2_status}
+//endscript
+//
+//script addallattacks2
+//	Change \{StructureName = player2_status double_notes = 50}
+//	update_battle_alert_icon \{player_status = player2_status}
+//endscript
+//
+//script addallattacks3
+//	Change \{StructureName = player2_status diffup_notes = 50}
+//	update_battle_alert_icon \{player_status = player2_status}
+//endscript
+//
+//script suballattacks1
+//	Change \{StructureName = player2_status lefty_notes = 0}
+//	update_battle_alert_icon \{player_status = player2_status}
+//endscript
+//
+//script suballattacks2
+//	Change \{StructureName = player2_status double_notes = 0}
+//	update_battle_alert_icon \{player_status = player2_status}
+//endscript
+//
+//script suballattacks3
+//	Change \{StructureName = player2_status diffup_notes = 0}
+//	update_battle_alert_icon \{player_status = player2_status}
+//endscript
 
 script remove_hud_lefty_notes
 	begin

@@ -89,15 +89,15 @@ dummy_metrics_struct = {
 	TextureMemory = 0
 }
 
-script SetSkaterCamOverride
-	GetSkaterCam
-	<skatercam> ::SC_SetSkaterCamOverride <...>
-endscript
-
-script ClearSkaterCamOverride
-	GetSkaterCam
-	<skatercam> ::SC_ClearSkaterCamOverride <...>
-endscript
+//script SetSkaterCamOverride
+//	GetSkaterCam
+//	<skatercam> ::SC_SetSkaterCamOverride <...>
+//endscript
+//
+//script ClearSkaterCamOverride
+//	GetSkaterCam
+//	<skatercam> ::SC_ClearSkaterCamOverride <...>
+//endscript
 
 script empty_script
 endscript

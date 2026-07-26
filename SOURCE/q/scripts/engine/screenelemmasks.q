@@ -68,7 +68,8 @@ script GetScreenElementMaskParams
 			<mask_alpha> = 1.0
 			<multi_blend> = blendprev
 	endswitch
-	return {mask_rgba = <mask_rgba>
+	return {
+		mask_rgba = <mask_rgba>
 		mask_alpha = <mask_alpha>
 		multi_blend = <multi_blend>
 	}

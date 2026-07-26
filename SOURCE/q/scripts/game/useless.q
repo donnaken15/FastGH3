@@ -5,8 +5,10 @@ nullscript = $EmptyScript
 empty_script = $EmptyScript
 
 script WhyAmIBeingCalled
+	GetCCallstack
 	printstruct <...>
 	printf 'MY PRESENCE IS RUINING THIS GAME'
+	return { why = <...> }
 endscript
 
 guitarist_info = $nullStruct

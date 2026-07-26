@@ -188,7 +188,7 @@ class _
 			string fn = platext ? name_noplat : f.Name;
 			if (!(_ext == T[6] || _ext == T[7])) // wtf
 				fn = Path.GetFileNameWithoutExtension(fn);
-			string realpath = (subf != "" ? (subf + '\\') : "") + fn;
+			string realpath = (subf != "" ? (subf + '\\') : "") + fn + _ext;
 			uint[] wr = new uint[]
 			{
 				/* 0x00-0x10 */ k(_ext), wadoff, (uint)f.Length, 0,

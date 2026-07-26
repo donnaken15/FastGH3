@@ -34,7 +34,7 @@ script create_loading_strings
 		'Unlock even more fun by enabling Debug Menu in settings!'
 		'\'\'I figured out..... I figured out animated textures. T/N: I did not figure out animated textures\'\' PSPS: I did (4 years later) PSPSPS: Actually, no PSPSPSPS: Actually, yes'
 		'I bet you can\'t read this FAST enough!' 'FC THIS!!!' 'FIXED!' 'BLOODY FAST\n100% No Slow Guaranteed'
-		'I\'M RUNNING OUT OF THINGS TO SAY!' 'YOU RESTARTED JUST TO SEE THIS MESSAGE!'
+		'I\'M RUNNING OUT OF THINGS TO SAY!' 'YOU RESTARTED JUST TO SEE THIS MESSAGE!' 'LAG MUCH?? HOW!'
 		'HAX!' 'BOT!' 'FAAAKE!!' 'EPIC FAIL' 'WHAT ARE YOU DOING' 'WARNING: Requires x0.5 \b3 Presses'
 		'unCHARTed' '\c9INVISIBLE INK\n\nwait, uh oh' 'are you actually reading these?' 'CHARTS ON DEMAND'
 		'FITS 6029 TIMES ON A FLASH DRIVE, DO THE MATH!' 'FROM 4.7 GB TO 10.8 MB! WOW!'
@@ -63,7 +63,7 @@ script create_loading_strings
 		'No one will be able to find this text... maybe...'
 		'HI YOUTUBE HI YOUTUBE HI YOUTUBE HI YOUTUBE HI YOUTUBE HI YOUTUBE HI YOUTUBE HI YOUTUBE HI YOUTUBE'
 		'door giveaway 123 door giveaway 123 door giveaway 123 door giveaway 123 door giveaway 123 door giveaway 123 door giveaway 123'
-		'uber song fc' 'NAIL THE 540' '\c358,473 X 4\n\c3Star Power\c1 + BS 360 Riff + Kissed the Sustain + FS Solo + \c3FS 1440 GRYBRYBO'
+		'uber song fc' 'NAIL THE 540' '\c358,473 X 4\n\c3Star Power\c1 + BS 360 Riff + Kissed the Sustain + FS Solo + \c3FS 1440 GRYBRYBO' 'slow jamming in the dark' // i never listened to joji
 		'ROCKING OUT IN THE ABYSS!!' 'IN SECONDS...!' '\c4ACCESS GRANTED' '>sudo skate8.exe -gem_array fastgh3_song_expert' 'the low snare frequency is wrong'
 		'It looks like you\'re trying to hit the note. Would you like help with:\n\b3 Strumming\n\b2 Holding down the frets\n\b0 SHUT UP!!!\n\b1 Applying tinfoil'
 		'!!!!!!! Guitarist not found !!!!!!!' '(UNKNOWN OPCODE 0)(UNKNOWN OPCODE 0)(UNKNOWN OPCODE 0)(UNKNOWN OPCODE 0)(UNKNOWN OPCODE 0)(UNKNOWN OPCODE 0)(UNKNOWN OPCODE 0)(UNKNOWN OPCODE 0)'

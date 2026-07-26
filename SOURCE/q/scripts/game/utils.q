@@ -3,14 +3,7 @@
 
 // for floats
 script Modulo \{mod = 10}
-	// do if (v < 0) v+= mod???
-	begin
-		if (<#"0x00000000"> >= <mod>)
-			#"0x00000000" = (<#"0x00000000"> - <mod>)
-		else
-			return mod = <#"0x00000000">
-		endif
-	repeat
+	return mod = (<#"0x00000000"> - (<mod> * (<#"0x00000000"> / <mod>)))
 endscript
 script Sum
 	getarraysize \{#"0x00000000"}
@@ -147,8 +140,7 @@ script timestamp \{format = $timestamp_format}
 	pad <millisecond> count = 3
 	millisecond = <pad>
 	ProfilingEnd <...> 'timestamp'
-	FormatText { textname = timestamp <format>
-		// format guide
+	FormatText { textname = timestamp <format> // format guide
 		y = <year> m = <month> d = <dayofmonth>
 		h = <hour> n = <minute> s = <second> t = <millisecond> }
 	return timestamp = <timestamp>

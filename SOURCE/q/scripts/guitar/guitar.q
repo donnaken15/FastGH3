@@ -168,7 +168,7 @@ mode_index = {
 fastgh3_build = '1.1-999011111'
 fastgh3_branch = main
 bleeding_edge = 1
-build_timestamp = [10 28 2025]
+build_timestamp = [07 26 2026]
 
 random_seed = -1
 // ^ originally 107482099
@@ -272,7 +272,6 @@ script guitar_startup
 				{'EarlySustains' out=anytime_sustain_activation} // requires KillGemsHit=1 obviously
 				{'NoFail' out=Cheat_NoFail}
 				{'CoopTracks' out=coop_tracks} // effective only when chart actually has both co-op parts
-				//{'Speed' out=current_speedfactor #"0x1ca1ff20"=1.0}
 				{'OutputStats' out=output_song_stats}
 				{'OverlappingSP' out=overlapping_starpower #"0x1ca1ff20"=1}
 				{'Speed' out=current_speedfactor #"0x1ca1ff20"=1.0}
@@ -940,7 +939,7 @@ fastgh3_bossbattlep2 = []
 fastgh3_timesig = [ [ 0 4 4 ] ]
 fastgh3_fretbars = [ 2147483646 2147483647 ]
 fastgh3_markers = [{time = 0 marker = ''}]
-fastgh3_scripts = [{time = 0 scr = blank_chart}]
+fastgh3_scripts = [{time = 0 scr = blank_chart}{time = 2100000000 scr = end}]
 /**///
 
 

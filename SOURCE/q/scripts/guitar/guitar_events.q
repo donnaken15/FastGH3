@@ -658,12 +658,7 @@ endscript
 script GuitarEvent_SongWon\{battle_win = 0}
 	//if NotCD
 		if ($output_gpu_log = 1)
-			if isps3
-				FormatText \{textname = FileName "%s_gpu_ps3" s = $current_level DontAssertForChecksums}
-			else
-				FormatText \{textname = FileName "%s_gpu" s = $current_level DontAssertForChecksums}
-			endif
-			TextOutputEnd output_text FileName = <FileName>
+			TextOutputEnd output_text FileName = "gpu_log" // literally useless, just getting milliseconds or whatever
 		endif
 		if ($output_song_stats = 1)
 			//FormatText \{textname = FileName "..\..\stats_%s" s = $current_song DontAssertForChecksums}

@@ -8,8 +8,7 @@ pakdir !cache ..\..\DATA\PAK\qb -s
 
 :: kind of pointless to run every time but helps to reduce dbg.pak size
 :: AND IT'S SLLOOOWWWWWWW (my fault probably)
-::dash ./qdbg ./scripts ./\!scripts_debug
-::pakdir !scripts_debug ..\..\DATA\PAK\dbg
+cmd /c exit /b 1 && dash ./qdbg ./scripts ./\!scripts_debug && pakdir !scripts_debug ..\..\DATA\PAK\dbg
 dash "../Misc/write_build_date.sh"
 
 ::del !cache /S/Q

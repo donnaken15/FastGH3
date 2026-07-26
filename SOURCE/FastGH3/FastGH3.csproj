@@ -659,11 +659,6 @@
     <None Include="res\sctn.txt" />
     <None Include="res\Version.rc" />
   </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="diags\conf\settings.resx">
-      <DependentUpon>settings.cs</DependentUpon>
-    </EmbeddedResource>
-  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>rem POST BUILD / COMPRESS EXE

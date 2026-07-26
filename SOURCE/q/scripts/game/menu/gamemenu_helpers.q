@@ -306,38 +306,6 @@ script menu_video_settings_calibrate_reset_to_zero_sound
 	endif
 endscript
 
-script menu_song_complete_sound
-	if ($disable_menu_sounds = 0)
-		SoundEvent \{event = ui_sfx_select}
-	endif
-endscript
-
-script menu_get_sponsor_sound
-	if ($disable_menu_sounds = 0)
-		SoundEvent \{event = ui_sfx_select}
-	endif
-endscript
-
-script menu_setlist_bonus_tab_sound
-	printf \{'here %s' s = $disable_menu_sounds}
-	if ($disable_menu_sounds = 0)
-		printf \{'sklajkjahsdflhasdlasdf'} // LOL
-		SoundEvent \{event = ui_sfx_select}
-	endif
-endscript
-
-script menu_setlist_downloads_tab_sound
-	if ($disable_menu_sounds = 0)
-		SoundEvent \{event = ui_sfx_select}
-	endif
-endscript
-
-script menu_setlist_setlist_tab_sound
-	if ($disable_menu_sounds = 0)
-		SoundEvent \{event = ui_sfx_select}
-	endif
-endscript
-
 script generic_menu_animate_in\{menu = current_menu_anchor}
 	if GotParam \{Force}
 		<menu> ::SetTags animate_me = 1
