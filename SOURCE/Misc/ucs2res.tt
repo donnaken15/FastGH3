@@ -186,6 +186,6 @@ partial class _
 	//static Program()
 	//{
 	//}
+	//static string ffp = w(T[24]);
 #>
-	static string ffp = w(T[24]);
 }

@@ -66,7 +66,6 @@ del "$(TargetPath)" /q</PostBuildEvent>
   <PropertyGroup>
     <PreBuildEvent>rem so much hate
 set "tt=$(ProjectDir)ucs2res.tt"
-rem "C:\Program Files (x86)\Common Files\Microsoft Shared\TextTemplating\14.0\TextTransform.exe" "%tt%"
-"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\TextTransform.exe" "%tt%"</PreBuildEvent>
+"C:\Program Files (x86)\Common Files\Microsoft Shared\TextTemplating\14.0\TextTransform.exe" "%25tt%25"</PreBuildEvent>
   </PropertyGroup>
 </Project>

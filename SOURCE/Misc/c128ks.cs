@@ -6,7 +6,6 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Diagnostics;
-using System.Collections.Generic;
 partial class _
 {
 #if false
@@ -18,7 +17,7 @@ partial class _
 		return -1; // bad
 	}
 #endif
-#if !desperate
+#if !desperate // FIX INDEXES OF PRINTING STRINGS, low priority again
 	string td(bool enc) // done text
 	{
 		// \ncoder done
@@ -27,137 +26,164 @@ partial class _
 #endif
 	Process d, e; // sox/ffmpeg, helix
 	Thread D, E; // decoder thread, encoder thread
-	List<byte[]> Q; // queued blocks
-	const int BS = 1 << 17; // decoder reading doesn't surpass this (128k) in a singular call, typically reads ~1800 bytes
+	// bounded ring: keeps d/e CPU independent without unbounded Clone/List growth
+	//const int a = 1 << 17; // decoder reading doesn't surpass this (128k) in a singular call, typically reads ~1800 bytes
+	//const int N = 10; // pooled blocks (backpressure when full) // WHY ISN'T THIS COMPILED LIKE A LITERAL CONST/PREPROCESSOR VALUE
+	byte[][] P; // pool
+	int[] L; // valid length per queued slot
+	int h, t, n; // head, tail, count
+	object G = new object(); // gate for Monitor
 	public int[] B = new int[2]; // current block
 	public int[] X = new int[2]; // process exit codes
-	bool[] done = new bool[2]; // decoder and encoder statuses
+	bool[] f = new bool[2]; // decoder and encoder statuses
 	bool C = false; // cancel task
 
-	bool ff; // has ffmpeg
+	bool F; // has ffmpeg
 
-	public bool FC = false, S = false; // force channel parameter, is stereo
+	public bool c = false, S = false; // force channel parameter, is stereo
 	public byte m = 1; // mode (0 = stereo, 1 = joint, 2 = dual, 3 = single)
-	private ushort br = 96; // bitrate
+	private ushort R = 96; // bitrate
 	public ushort r = 32000; // sample rate
-	public bool v = false, fr = false; // variable bitrate (don't use), force rate
+	public bool
+#if VBR
+		v = false, // variable bitrate (don't use)
+#endif
+		Z = false; // force rate
 #if !desperate
 	public bool l = true, i = false; // log processes, verbose thread info
 #endif
 	public string I, O; // file names
-
-	//public _(string i) : this(i, null) { }
-	public _(string I, string O)
+	
+	public static Process x(string _)
 	{
-		if (O == null)
-			O = I + T[0];
-		ff = ffp != null;
-		this.I = I;
-		this.O = O;
-		// create processes for sox/ffmpeg and helix
-		d = new Process() {
-			StartInfo = new ProcessStartInfo() {
-				FileName = !ff ? b + T[1] : ffp,
+		return new Process()
+		{
+			StartInfo = new ProcessStartInfo()
+			{
+				FileName = _,
 				// the only instance I can see string.Format being useful here
 				RedirectStandardOutput = true,
-				//RedirectStandardError = true,
-				CreateNoWindow = false,
-				UseShellExecute = false
-			}
-		};
-		e = new Process() {
-			StartInfo = new ProcessStartInfo() {
-				FileName = b + T[2],
 				RedirectStandardInput = true,
 				//RedirectStandardError = true,
 				CreateNoWindow = false,
 				UseShellExecute = false
 			}
 		};
+	}
+
+	//public _(string i) : this(i, null) { }
+	public _(string I, string O)
+	{
+		if (O == null)
+			O = I + T[0];
+		string ffp = w(T[7]);
+		F = ffp != null;
+		this.I = I;
+		this.O = O;
+		// create processes for sox/ffmpeg and helix
+		d = x(!F ? p + T[1] : ffp);
+		e = x(p + T[2]);
 		// thread to asynchronously read bytes from decoder
 		D = new Thread(() => {
 			if (C)
 				return;
-			byte[] buf = new byte[BS];
-			int c = 0;
-			int i = 0;
+			int bi = 0;
 			int ret = 0;
 			Stream OUT = d.StandardOutput.BaseStream;
 			while (true)
 			{
 				if (C)
-					return;
-				ret = OUT.Read(buf, c, BS - c);
-				c += ret;
-				if (ret > 0)
-				{
-					if (c == BS)
-					{
-						Q.Add((byte[])buf.Clone());
-						B[0] = i++;
-						c = 0;
-					}
-				}
-				else
-				{
-					byte[] remaining = new byte[c];
-					Array.Copy(buf, remaining, c);
-					Q.Add(remaining);
-					B[0] = i++;
 					break;
+				int slot;
+				lock (G)
+				{
+					while (n == (((10))) && !C)
+						Monitor.Wait(G);
+					if (C)
+						break;
+					slot = h;
 				}
+				byte[] buf = P[slot];
+				int c = 0;
+				while (c < (1 << 17))
+				{
+					if (C)
+						break;
+					ret = OUT.Read(buf, c, (1 << 17) - c);
+					if (ret <= 0)
+						break;
+					c += ret;
+				}
+				if (C)
+					break;
+				if (c == 0)
+					break; // EOF, nothing left
+				lock (G)
+				{
+					L[slot] = c;
+					h = (h + 1) % (((10)));
+					n++;
+					B[0] = bi++;
+					Monitor.Pulse(G);
+				}
+				if (ret <= 0)
+					break; // short block was EOF tail
 			}
 #if !desperate
 			if (this.i && !l)
 				Console.WriteLine(T[3]+T[4], T[6]);
 #endif
-			done[0] = true;
+			f[0] = true;
 			if (d.HasExited)
 				X[0] = d.ExitCode;
+			lock (G)
+				Monitor.PulseAll(G);
 		});
 		// thread to asynchronously encode data queued by above thread
 		E = new Thread(() => {
-			while (Q.Count == 0)
-			{
-				if (done[0])
-					return;
-				Thread.Sleep(1);
-			}
-			int i = 0;
+			int bi = 0;
 			Stream IN = e.StandardInput.BaseStream;
 			while (true)
 			{
-				while (i >= Q.Count)
+				int slot, len;
+				lock (G)
 				{
+					while (n == 0 && !f[0] && !C)
+						Monitor.Wait(G);
 					if (C)
-						return;
-					if (done[0])
-					{
-#if !desperate
-						if (this.i && !l)
-							Console.WriteLine(T[3]+T[4], T[5]);
-#endif
-						done[1] = true;
-						return;
-					}
-					Thread.Sleep(1);
+						break;
+					if (n == 0)
+						break; // decoder done, queue drained
+					slot = t;
+					len = L[slot];
 				}
-				if (C)
-					return;
 				if (e.HasExited)
 				{
 					X[1] = e.ExitCode;
-					return;
+					break;
 				}
-				// TODO: remove block(s) from list once written
-				// don't know how to do it right now
-				// where it doesn't interfere with the
-				// async adding by the decoder thread
-				byte[] block = Q[i];
-				IN.Write(block, 0, block.Length);
-				Q[i] = null;
-				B[1] = i++;
+				IN.Write(P[slot], 0, len);
+				lock (G)
+				{
+					t = (t + 1) % (((10)));
+					n--;
+					B[1] = bi++;
+					Monitor.Pulse(G);
+				}
 			}
+			//try // what instance would cause an exception here
+			//{
+				IN.Flush();
+				e.StandardInput.Close(); // EOF so helix finalizes
+			//}
+			//catch
+			//{
+			//}
+#if !desperate
+			if (this.i && !l)
+				Console.WriteLine(T[3]+T[4], T[5]);
+#endif
+			f[1] = true;
 		});
 	}
 
@@ -166,7 +192,7 @@ partial class _
 	public TimeSpan t = new TimeSpan(0);
 #endif
 
-	public void ST()
+	public void s()
 	{
 		if (!File.Exists(I))
 			throw new /*FileNotFound*/Exception(
@@ -174,15 +200,24 @@ partial class _
 				T[7]
 #endif
 			);
-		e.StartInfo.Arguments = T[23] + O + T[11] + ((int)m) + T[26] + (v ? 'V' : 'B') + br.ToString();
-		d.StartInfo.Arguments = string.Format(T[19]+
-			(FC ? T[20] : " ")+(fr ? T[21] : ""),
+		e.StartInfo.Arguments = "- \"" + O + T[11] + ((int)m) +
+#if VBR
+			" -" + (v ? 'V' : 'B')
+#else
+			" -B"
+#endif
+			+ R.ToString();
+		d.StartInfo.Arguments = string.Format(T[4]+(c ? T[5] : " ")+(Z ? T[6] : ""),
 			/* 0 */ I,
-			/* 1 */ ff ? "a" : "" /* audio switch labels */,
-			/* 2 */ T[ff ? 8 : 9] /* program specific switches */,
+			/* 1 */ F ? "a" : "" /* audio switch labels */,
+			/* 2 */ T[F ? 8 : 9] /* program specific switches */,
 			/* 3 */ r,
-			/* 4 */ S ? 2 : 1) + T[26] + (ff ? 'f' : 't') + T[10];
-		Q = new List<byte[]>();
+			/* 4 */ S ? 2 : 1) + " -" + (F ? 'f' : 't') + T[10];
+		P = new byte[(((10)))][];
+		L = new int[(((10)))];
+		for (int i = 0; i < (((10))); i++)
+			P[i] = new byte[1 << 17];
+		f[0] = f[1] = C = (h = t = n = B[0] = B[1] = X[0] = X[1] = 0) == 1;
 #if !desperate
 		d.StartInfo.RedirectStandardError = e.StartInfo.RedirectStandardError = !l;
 		if (i)
@@ -197,50 +232,46 @@ partial class _
 		}
 		st = DateTime.Now;
 #endif
-		d.Start(); e.Start();
+		d.Start(); D.Start();
 		// for maximized CPU time, save bytes from decoder
 		// and asynchronously write the bytes at the
 		// separate speed that encoder can do
-		D.Start(); E.Start();
+		e.Start(); E.Start();
 #if !desperate
 		if (i && !l)
 		{
 			while (!done[0] || !done[1])
 			{
-				Console.Write(T[22]
-					+(cb[0]).ToString().PadLeft(6)+'/'
-					+(cb[1]).ToString().PadLeft(6)+'\r');
+				Console.Write(T[14]
+					+(B[0]).ToString().PadLeft(6)+'/'
+					+(B[1]).ToString().PadLeft(6)+'\r');
 				Thread.Sleep(4);
 			}
 			Console.WriteLine();
 		}
 #else
-		while (!done[0] || !done[1])
+		while (!f[0] || !f[1])
 			Thread.Sleep(4);
 #endif
-		CT(false);
+		Q(false);
 	}
 
-	//public void CT()
+	//public void Q()
 	//{
-	//	CT(true);
+	//	Q(true);
 	//}
-	public void CT(bool _)
+	public void Q(bool _)
 	{
-		if (_)
-			if (D.ThreadState != 0 &&
-				E.ThreadState != 0)
-				return;
 		C = _;
+		if (_)
+		{
+			if (D.ThreadState != 0 && E.ThreadState != 0)
+				return;
+			lock (G)
+				Monitor.PulseAll(G);
+		}
 		D.Join();
 		E.Join();
-		for (int i = 0; i < 1; i++)
-			if (X[i] != 0)
-				throw new Exception(
-#if !desperate
-					T[i==1?5:6] + T[3] + T[17] + xc[i].ToString()
-#endif
-				);
 		if (_)
 		{
 			if (!d.HasExited)
@@ -249,13 +280,30 @@ partial class _
 				e.Kill();
 			C = false;
 		}
+		else
+		{
+			// wait for children after EOF so MP3 is fully finalized
+			if (!d.HasExited)
+				d.WaitForExit();
+			X[0] = d.ExitCode;
+			if (!e.HasExited)
+				e.WaitForExit();
+			X[1] = e.ExitCode;
+		}
+		for (int i = 0; i < 2; i++)
+			if (X[i] != 0)
+				throw new Exception(
+#if !desperate
+					T[i==1?5:6] + T[3] + T[17] + X[i].ToString()
+#endif
+				);
 #if !desperate
 		t = DateTime.Now - st;
 #endif
-		Q = null;
-		GC.Collect();
+		P = null;
+		L = null;
 	}
-	static string b = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) + '\\';
+	static string p = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName) + '\\';
 
 #if C128KS_STANDALONE
 	// PROGRAM
@@ -273,15 +321,15 @@ partial class _
 		_ = Environment.ExpandEnvironmentVariables(_);
 		if (!File.Exists(_))
 		{
-			if (Path.GetDirectoryName(_) == string.Empty)
+			if (Path.GetDirectoryName(_) == "")
 			{
-				string PATH = Environment.GetEnvironmentVariable(T[27]);
+				string PATH = Environment.GetEnvironmentVariable(T[3]);
 				if (PATH != null)
 				{
 					foreach (char c in Path.GetInvalidPathChars())
 						PATH = PATH.Replace(c.ToString(), "");
 					//foreach (string v in (System.Text.RegularExpressions.Regex.Replace(
-					//	Environment.GetEnvironmentVariable(T[27]),
+					//	Environment.GetEnvironmentVariable(T[3]),
 					//		'[' + new string(Path.GetInvalidPathChars()) + ']', "") ?? "").Split(';'))
 					foreach (string v in PATH.Split(';'))
 					{
@@ -332,8 +380,7 @@ partial class _
 			{
 				if (flag)
 				{
-					if (_[i].Length != 2 ||
-						_[i][0] != '-')
+					if (_[i].Length != 2 || _[i][0] != '-')
 					{
 						throw new /*Argument*/Exception(
 #if !desperate
@@ -353,9 +400,11 @@ partial class _
 							e.i = true;
 							break;
 #endif
+#if VBR
 						case 'v':
 							e.v = true;
 							break;
+#endif
 						case 'c':
 						case 'b':
 						case 'r':
@@ -383,14 +432,14 @@ partial class _
 					switch (switch_name)
 					{
 						case 'c':
-							e.FC = true;
+							e.c = true;
 							e.m = (byte)((e.S = (value != 1)) ? 1 : 3);
 							break;
 						case 'b':
-							e.br = ((value > 48 ? value : 48) < 320 ? value : (ushort)320);
+							e.R = ((value > 48 ? value : 48) < 320 ? value : (ushort)320);
 							break;
 						case 'r':
-							e.fr = true;
+							e.Z = true;
 							e.r = value;
 							break;
 						default:
@@ -416,12 +465,12 @@ partial class _
 			e.CT(true);
 		};
 #endif
-		e.ST();
+		e.s();
 #if !desperate
 		Console.WriteLine(e.t);
 #endif
 		return 0;
 	}
 #endif
-	}
+					}
 
