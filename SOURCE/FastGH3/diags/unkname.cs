@@ -13,6 +13,15 @@ public partial class unkname : Form
 	public unkname()
 	{
 		InitializeComponent();
-		this.infolbl.Text = Launcher.T[97];
+		this.hint.Text = Launcher.T[97];
+	}
+
+	private void enter(object sender, KeyEventArgs e)
+	{
+		if (e.KeyCode != Keys.Enter)
+			return;
+		e.Handled = e.SuppressKeyPress = true;
+		DialogResult = DialogResult.OK;
+		Close();
 	}
 }

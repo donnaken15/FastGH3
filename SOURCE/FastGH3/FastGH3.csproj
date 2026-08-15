@@ -601,6 +601,13 @@
     <Compile Include="diags\conf\keyEdit.Designer.cs">
       <DependentUpon>keyEdit.cs</DependentUpon>
     </Compile>
+    <Compile Include="diags\unkpass.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="diags\unkpass.Designer.cs">
+      <DependentUpon>unkpass.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Extractors.cs" />
     <Compile Include="LD.cs" />
     <Compile Include="diags\mods\modcfg.cs">
       <SubType>Form</SubType>
@@ -643,6 +650,7 @@
     <Compile Include="diags\unkname.Designer.cs">
       <DependentUpon>unkname.cs</DependentUpon>
     </Compile>
+    <Compile Include="SubstrExt.cs" />
     <Compile Include="WZK64.cs" />
   </ItemGroup>
   <ItemGroup>

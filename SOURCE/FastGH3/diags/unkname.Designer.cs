@@ -26,20 +26,20 @@
 	/// </summary>
 	private void InitializeComponent()
 	{
-			this.infolbl = new System.Windows.Forms.Label();
+			this.hint = new System.Windows.Forms.Label();
 			this.text = new System.Windows.Forms.TextBox();
 			this.ok = new System.Windows.Forms.Button();
 			this.SuspendLayout();
 			// 
-			// infolbl
+			// hint
 			// 
-			this.infolbl.Dock = System.Windows.Forms.DockStyle.Fill;
-			this.infolbl.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.infolbl.Location = new System.Drawing.Point(0, 0);
-			this.infolbl.Name = "infolbl";
-			this.infolbl.Size = new System.Drawing.Size(397, 83);
-			this.infolbl.TabIndex = 0;
-			this.infolbl.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+			this.hint.Dock = System.Windows.Forms.DockStyle.Fill;
+			this.hint.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+			this.hint.Location = new System.Drawing.Point(0, 0);
+			this.hint.Name = "hint";
+			this.hint.Size = new System.Drawing.Size(397, 83);
+			this.hint.TabIndex = 0;
+			this.hint.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 			// 
 			// text
 			// 
@@ -52,6 +52,7 @@
 			this.text.Name = "text";
 			this.text.Size = new System.Drawing.Size(324, 26);
 			this.text.TabIndex = 1;
+			this.text.KeyDown += new System.Windows.Forms.KeyEventHandler(this.enter);
 			// 
 			// ok
 			// 
@@ -73,7 +74,7 @@
 			this.ClientSize = new System.Drawing.Size(397, 83);
 			this.Controls.Add(this.ok);
 			this.Controls.Add(this.text);
-			this.Controls.Add(this.infolbl);
+			this.Controls.Add(this.hint);
 			this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
 			this.MaximizeBox = false;
 			this.Name = "unkname";
@@ -87,7 +88,7 @@
 
 	#endregion
 
-	private System.Windows.Forms.Label infolbl;
+	private System.Windows.Forms.Label hint;
 	private System.Windows.Forms.TextBox text;
 	private System.Windows.Forms.Button ok;
 }

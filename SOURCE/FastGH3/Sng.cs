@@ -8,44 +8,43 @@ using F = System.IO.File;
 // deciding to write the class from documentation myself just because
 public struct Sng
 {
-	public uint version;
-	public byte[] xorMask;
-	public Dictionary<string, string> meta;
-	public List<File> files;
-	public struct File
-	{
-		public string name;
-		public byte[] data;
+	public uint v;
+	public byte[] xm;
+	public Dictionary<string, string> m;
+	public List<File> fl;
+	public struct File {
+		public string n;
+		public byte[] d;
 	}
 
-	static string readstr(BinaryReader br)
-	{
-		return new string(br.ReadChars((int)br.ReadUInt32()));
+	//static string s(BinaryReader br)
+	//{
+	//	return new string(br.ReadChars((int)br.ReadUInt32()));
+	//}
+	public static Sng Load(string f) {
+		return Load(F.OpenRead(f));
 	}
-	public static Sng Load(string fname)
-	{
-		Stream f = F.OpenRead(fname);
+	public static Sng Load(Stream f) {
+		Func<BinaryReader, string> s = b => new string(b.ReadChars((int)b.ReadUInt32())); // test declaration overhead, desperate to eliminate field names
 		BinaryReader br = new BinaryReader(f, System.Text.Encoding.UTF8);
 		Sng sng = new Sng();
 		string magic = new string(br.ReadChars(6));
 		if (magic != "SNGPKG")
-		{
 			throw new Exception(Launcher.T[202] + magic);
-		}
-		sng.version = br.ReadUInt32();
-		sng.xorMask = br.ReadBytes(16); // because why
+		sng.v = br.ReadUInt32();
+		sng.xm = br.ReadBytes(16); // because why
 		ulong metasize = br.ReadUInt64();
 		long test = f.Position;
 		ulong metacount = br.ReadUInt64();
-		sng.meta = new Dictionary<string, string>();
+		sng.m = new Dictionary<string, string>();
 		for (ulong i = 0; i < metacount; i++)
-			sng.meta.Add(readstr(br), readstr(br));
+			sng.m.Add(s(br), s(br));
 		if ((ulong)(f.Position - test) != metasize)
 			Console.WriteLine(Launcher.T[203]);
 		ulong idxsize = br.ReadUInt64();
 		test = f.Position;
 		ulong fcount = br.ReadUInt64();
-		sng.files = new List<File>();
+		sng.fl = new List<File>();
 		for (ulong i = 0; i < fcount; i++)
 		{
 			byte fnamelen = br.ReadByte();
@@ -56,11 +55,11 @@ public struct Sng
 			f.Position = (long)index;
 			byte[] data = br.ReadBytes((int)fsize);
 			for (int x = 0; x < (int)fsize; x++)
-				data[x] ^= (byte)(sng.xorMask[x & 0xF] ^ ((byte)x));
+				data[x] ^= (byte)(sng.xm[x & 0xF] ^ ((byte)x));
 			f.Position = oldpos;
-			sng.files.Add(new File() {
-				data = data,
-				name = name
+			sng.fl.Add(new File() {
+				d = data,
+				n = name
 			});
 		}
 		if ((ulong)(f.Position - test) != idxsize)
