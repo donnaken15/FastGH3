@@ -58,9 +58,7 @@ struct _ // LOL!!
 					w.Write((long)o);
 					break;
 				case TypeCode.Object:
-					//w.Write((bool)o);
 					throw new NotImplementedException("Cannot find a suitable function to write " + o.GetType().FullName + " data to the stream.");
-					break;
 				case TypeCode.SByte:
 					w.Write((sbyte)o);
 					break;
@@ -101,8 +99,8 @@ struct _ // LOL!!
 			//newfnt.glyph_ptrs[0xFFFF] = 1234;
 			for (int i = 0; i < 0x10000; i++)
 				w.Write(Eswap(fnt.glyph_ptrs[i]));
-			for (byte i = 0; i < 31; i++) // kms plz
-				w.Write(Eswap((ushort)0)); // kms plz// kms plz// kms plz// kms plz// kms plz// kms plz// kms plz
+			for (byte i = 0; i < 31; i++)
+				w.Write(Eswap((ushort)0));
 			BatchWrite(w, new object[] {
 				0x01000000, (ushort)0xADDE,
 				0xFFFFFFFF, Eswap(rawfloat(fnt.space_width))

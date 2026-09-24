@@ -30,10 +30,7 @@ public static partial class Launcher
 	[DllImport("kernel32.dll", EntryPoint = "GetPrivateProfileInt", CharSet = CharSet.Unicode)]
 	public static extern int GI(string a, string k, int d, string f);
 	[DllImport("kernel32.dll", EntryPoint = "GetPrivateProfileString", CharSet = CharSet.Unicode)]
-	public static extern int GStr(
-		string a, string k,
-		string d, [In, Out] byte[] s,
-		int n, string f);
+	public static extern int GStr(string a, string k, string d, [In, Out] byte[] s, int n, string f);
 	[DllImport("kernel32.dll", EntryPoint = "GetPrivateProfileSectionNames", CharSet = CharSet.Unicode)]
 	public static extern int GSN(char[] s, int n, string f);
 	[DllImport("kernel32.dll", EntryPoint = "WritePrivateProfileString", CharSet = CharSet.Unicode)]
@@ -46,9 +43,9 @@ public static partial class Launcher
 		char[] buf = new char[0x20000];
 		// being generous for people playing 6500 songs
 		// deusdeceptor's brain damage will not take kindly to this
-		// (16+3+1)*(6553*1)
+		// (13+3+1)*(6553*1)
 		//hash+
-		//  prefix+
+		//  prefix("URL")+
 		//       nullterm
 		//         *entrycount
 		// TODO: clear cache when too many songs are cached?
@@ -70,7 +67,7 @@ public static partial class Launcher
 	public static string ini(string s, string k, string d, string f){ return ini(s, k, d, 0x200, f); } // for being lazy
 	public static string cfg(string s, string k, string d, int i)	{ return ini(s, k, d, i, inif); }
 	public static string cfg(string s, string k, string d)			{ return ini(s, k, d, 0x200, inif); } // for being lazy
-	public static void iniw(string s, string k, object d, string f)	{ WStr(s, k, d.ToString(), f); }
+	public static void iniw(string s, string k, object d, string f) { WStr(s, k, d.ToString(), f); }
 	public static void cfgW(string s, string k, object d)			{ iniw(s, k, d, inif); }
 
 	// must always be mod directory, current directory will always be the
@@ -186,25 +183,9 @@ public static partial class Launcher
 	{
 		Process.GetCurrentProcess().Kill();
 	}
-	static uint Eswap(uint v)
-	{
-		return ((v & 0xFF) << 24) |
-				((v & 0xFF00) << 8) |
-				((v & 0xFF0000) >> 8) |
-				((v & 0xFF000000) >> 24);
-	}
-
-	static TimeSpan time {
-		get { // =>
-			return DateTime.UtcNow - Process.GetCurrentProcess().StartTime.ToUniversalTime();
-		}
-	}
-	static string ms {
-		get { // =>
-			return "<" + (time.TotalMilliseconds / 1000).ToString("0.000") + ">";
-		}
-	}
-
+	static uint Eswap(uint v) => ((v & 0xFF) << 24) | ((v & 0xFF00) << 8) | ((v & 0xFF0000) >> 8) | ((v & 0xFF000000) >> 24);
+	static TimeSpan time => DateTime.UtcNow - Process.GetCurrentProcess().StartTime.ToUniversalTime();
+	static string ms => "<" + (time.TotalMilliseconds / 1000).ToString("0.000") + ">";
 	// cancel conversion
 	public static void exit()
 	{
@@ -267,8 +248,7 @@ public static partial class Launcher
 	}
 	public static void print(object t)
 	{
-		try
-		{
+		try {
 			Console.WriteLine(t); // impossible
 		} catch { }
 		_l(t, true);
@@ -296,6 +276,27 @@ public static partial class Launcher
 		}
 		return false;
 	}
+	public static string cacheid(ulong i) // deliberately case insensitive because windows
+	{
+		ulong ii = i ^ 0xE5294DD1B56909DAUL; // reverse("acailovesfgh3") // that's right boiiii // it's true!
+		char[] cc = new char[13];
+		for (int ci = cc.Length - 1; ci >= 0; ci--)
+		{
+			byte c = (byte)(ii % 36);
+			if (c >= 10)
+				c += 7;
+			cc[ci] = (char)(c + 0x30);
+			ii /= 36;
+		}
+		return string.Join("", cc);
+	}
+	public static void sed(string f, Regex r, string p)
+	{
+		string[] ll = File.ReadAllLines(f);
+		for (int i = 0; i < ll.Length; i++)
+			ll[i] = r.Replace(ll[i], p);
+		File.WriteAllLines(f, ll);
+	}
 	#endregion
 
 	#region process functions, functions for part of conversion, misc
@@ -318,7 +319,7 @@ public static partial class Launcher
 			foreach (string v in (
 				Regex.Replace( // hate, nothing but hate, just hate, a lot of it, hate, hatred, many feelings, all unifying hate
 					Environment.GetEnvironmentVariable("PATH") ?? "",
-						'[' + new string(Path.GetInvalidPathChars()) + ']', "")).Split(';'))
+						new string(Path.GetInvalidPathChars()).Brackets(), "")).Split(';'))
 			{
 				string p = Path.Combine(v.Trim(), e);
 				for (int i = 0; i < 2; i++) {
@@ -455,11 +456,15 @@ public static partial class Launcher
 			string args = "--i " + param + " " + f.Quotes();
 			//vl("soxi args: " + args);
 			Process c = cmd(mt + "sox.exe", args);
-			c.OutputDataReceived -= ___;
+			//c.OutputDataReceived -= ___;
 			//c.OutputDataReceived += (p, d) => __(d.Data, i);
 			c.Start();
-			c.BeginErrorReadLine();
-			return c.StandardOutput.ReadToEnd();
+			string err = c.StandardError.ReadToEnd().Trim();
+			if (err.Length > 0)
+				vl(err);
+			string why = c.StandardOutput.ReadToEnd().Trim();
+			vl("sox --i "+param+" >> "+why);
+			return why;
 			//if (!c.HasExited) // uhh
 			//	c.WaitForExit();
 		} catch { return null ; }
@@ -467,7 +472,7 @@ public static partial class Launcher
 	public static float alen(string f)
 	{
 		//try {
-			return Convert.ToSingle(soxi(f, "-D") ?? "-1");
+		return Convert.ToSingle(soxi(f, "-D") ?? "-1");
 		//} catch { return -1f; }
 	}
 	public static int ach(string f)
@@ -526,40 +531,51 @@ public static partial class Launcher
 #endregion
 
 #region other helper things
-	static DateTime unixstart = new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc);
+	static DateTime ue = new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc);
 	static DateTime FromUnixTime(uint seconds)
 	{
-		return unixstart.AddSeconds(seconds);
+		return ue.AddSeconds(seconds);
 	}
 	static uint ToUnixTime(DateTime ts)
 	{
-		return (uint)(ts - unixstart).TotalSeconds;
+		return (uint)(ts - ue).TotalSeconds;
 	}
+
+	//public static string OSVer
+	//{
+	//	get
+	//	{
+	//		OperatingSystem OS = Environment.OSVersion;
+	//		Version ver = OS.Version;
+	//		string ntv = ver.Major.ToString() + '.' + ver.Minor;
+	//		return ((OS.Platform == PlatformID.Unix || OS.Platform == PlatformID.MacOSX) ? (Directory.Exists("/System") ? "macOS" : OS.Platform.ToString()) : "Windows NT") + ' ' + ntv + (Environment.Is64BitOperatingSystem ? "; x64" : "");
+	//	}
+	//}
 
 	public struct DAT
 	{
-		public uint streamCount;
-		public uint fileSize; // doesn't matter (when it can be 0xFFFFFFFF)
+		public uint c;
+		public uint fs; // doesn't matter (when it can be 0xFFFFFFFF)
 		public struct DATEntry
 		{
-			public QbKey name;
-			public uint index;
+			public QbKey f;
+			public uint i;
 			// 3 padded ints
 		}
-		public DATEntry[] streams;
+		public DATEntry[] str;
 	}
 	public static DAT LoadDAT(string f)
 	{
 		MemoryStream ms = new MemoryStream(File.ReadAllBytes(f));
 		BinaryEndianReader br = new BinaryEndianReader(ms);
 		DAT dat = new DAT();
-		dat.streamCount = br.ReadUInt32(EndianType.Big);
-		dat.fileSize = br.ReadUInt32(EndianType.Big);
-		dat.streams = new DAT.DATEntry[dat.streamCount];
-		for (int i = 0; i < dat.streamCount; i++)
+		dat.c = br.ReadUInt32(EndianType.Big);
+		dat.fs = br.ReadUInt32(EndianType.Big);
+		dat.str = new DAT.DATEntry[dat.c];
+		for (int i = 0; i < dat.c; i++)
 		{
-			dat.streams[i].name = QbKey.Create(br.ReadUInt32(EndianType.Big));
-			dat.streams[i].index = br.ReadUInt32(EndianType.Big);
+			dat.str[i].f = QbKey.Create(br.ReadUInt32(EndianType.Big));
+			dat.str[i].i = br.ReadUInt32(EndianType.Big);
 			ms.Position += 4*3;
 		}
 		br.Dispose();
@@ -828,7 +844,7 @@ public static partial class Launcher
 			// combine logs from any of 3 processes to easily look for errors from all of them
 			try
 			{
-				builddate = FromUnixTime(Eswap(BitConverter.ToUInt32(File.ReadAllBytes(mt + "bt.bin"), 0)));
+				builddate = FromUnixTime(Eswap(BitConverter.ToUInt32(File.ReadAllBytes(mt + "bt.bin"), 0))).ToLocalTime();
 				// a person legitimately had this file missing, how is that even possible >:(
 			}
 			catch { builddate = DateTime.MinValue; }
@@ -1248,7 +1264,7 @@ public static partial class Launcher
 					if (caching)
 					{
 						vl(T[21], cacheColor);
-						//vl("Indexing cache...", cacheColor);
+						vl("Indexing cache...", cacheColor);
 						cacheList = Directory.GetFiles(cf);
 						for (int i = 0; i < cacheList.Length; i++)
 						{
@@ -1574,52 +1590,53 @@ public static partial class Launcher
 					vl(T[29], FSBcolor); //vl("Current selected audio streams are:", FSBcolor);
 					foreach (string a in audiostreams)
 						vl(a, FSBcolor);
+					string bini = "boss.ini";
 					//im stupid
 					//this cache stuff is a mess
 					ulong charthash = WZK64.Create(File.ReadAllBytes(arg0));
-					if (File.Exists("boss.ini"))
+					ulong charthashnew = XXH64.HashFile(arg0);
+					if (File.Exists(bini))
 					{
-						charthash ^= WZK64.Create(File.ReadAllBytes("boss.ini"));
+						charthash ^= WZK64.Create(File.ReadAllBytes(bini));
+						charthashnew ^= XXH64.HashFile(bini);
 					}
-
 					// hate me*
-					bool isBoss = false,
-						gotBossScr = false,
-						boss_useSP = true,
-						boss_defProps = true;
-
-					string bini = "boss.ini";
+					bool isBoss = false, gotBossScr = false, boss_useSP = true, boss_defProps = true;
 					isBoss = ini("boss", "enable", 0, bini) == 1; // not letting you off easy with a blank ini lol
-
-					ulong audhash = 0;
-					bool chartCache = false;
-					bool audCache = false;
+					ulong audhash = 0, audhashnew = 0;
+					bool chartCache, chartCacheOld = chartCache = false;
+					bool audCache, audCacheOld = audCache = false;
+					byte[] why = null;
 					if (caching)
 					{
+						string newhash = cacheid(charthashnew);
 						print("Checking cache.", cacheColor);
-						chartCache = isCached(charthash);
+						chartCache = (chartCacheOld = isCached(charthash)) || Array.IndexOf(cacheList, newhash) >= 0;
 						for (int i = 0; i < 3; i++)
 						{
 							//if ((!notjust3trax) || (notjust3trax && i != 0))
-							audhash ^= WZK64.Create(
-									File.ReadAllBytes(audiostreams[i])
-							);
+							why = File.ReadAllBytes(audiostreams[i]);
+							audhash ^= WZK64.Create(why);
+							audhashnew ^= XXH64.HashBytes(why);
 						}
 						if (nj3t)
 							for (int i = 0; i < nj3ts.Count; i++)
 							{
-								audhash ^= WZK64.Create(
-										File.ReadAllBytes(nj3ts[i])
-								);
+								why = File.ReadAllBytes(nj3ts[i]);
+								audhash ^= WZK64.Create(why);
+								audhashnew ^= XXH64.HashBytes(why);
 							}
+						string ocid = audhash.ToString("X16");
+						string ncid = cacheid(audhashnew);
 						foreach (string f in cacheList)
 						{
-							if (f == audhash.ToString("X16"))
-							{
-								audCache = true;
+							if (audCache = audCacheOld = (f == ocid))
 								break;
-							}
+							if (!(audCacheOld = !(audCache = f == ncid)))
+								break;
 						}
+						//vl("chart cache: <"+charthash.ToString("X16")+", "+newhash+">");
+						//vl(string.Format("old cache: <{0}, {1}>",chartCacheOld,audCacheOld));
 					}
 					Process addaud = new Process();
 #if STFSB
@@ -1780,18 +1797,28 @@ public static partial class Launcher
 					}
 					else
 					{
-						print(T[37], FSBcolor);
-						//print("Cached audio found.", FSBcolor);
+						print(T[37], FSBcolor); //print("Cached audio found.", FSBcolor);
+						string oldhash = audhash.ToString("X16"), newhash = cacheid(audhashnew);
+						if (audCacheOld) // hack-ish
+						{
+							vl(string.Format(T[225],"audio",oldhash,newhash));
+							sed(cachf,
+								new Regex(
+									"^Audio\\s*=\\s*"+Regex.Escape(oldhash)+"$",
+									RegexOptions.Compiled | RegexOptions.IgnoreCase
+								), "Audio="+newhash);
+							File.Copy(cf + oldhash, cf + newhash, true);
+							File.Delete(cf + oldhash);
+						}
 						try
 						{
-							File.Copy(cf + audhash.ToString("X16"), fsb, true);
+							File.Copy(cf + newhash, fsb, true);
 							File.WriteAllBytes(dat, fsbdat);
 							// shows i need to severely rewrite how FSB is created
 						}
 						catch (IOException e)
 						{
-							print(T[38]);
-							//print("Failed to copy cached FSB. WHY?!!!");
+							print(T[38]); //print("Failed to copy cached FSB. WHY?!!!");
 							print(e);
 							vl(T[172]);
 							uint i = 0;
@@ -1810,7 +1837,7 @@ public static partial class Launcher
 							//print("Deleting the currently loaded FSB in case.");
 							if (File.Exists(fsb))
 								File.Delete(fsb);
-							File.Copy(cf + audhash.ToString("X16"), fsb, true);
+							File.Copy(cf + newhash, fsb, true);
 							File.WriteAllBytes(dat, fsbdat);
 						}
 					}
@@ -2200,7 +2227,7 @@ public static partial class Launcher
 								}
 								catch
 								{
-									vl(T[50] + i + "][" + d + "]");
+									vl(T[50] + i + "][" + d + ']');
 									//vl("Unable to get the end time for a note track ["+i+"]["+d+"]");
 								}
 								vl(T[51] + et, chartConvColor);
@@ -3050,51 +3077,61 @@ public static partial class Launcher
 						//File.Delete(pakf + "song.qb");
 						if (caching)
 						{
+							string sect = cacheid(charthashnew);
 							print(T[67], cacheColor);
 							//print("Writing PAK to cache.", cacheColor);
-							File.Copy(outputPAK ? songpak : songqb, cf + charthash.ToString("X16"), true);
-							iniw(charthash.ToString("X16"), "Title", songtitle.Strings[0], cachf);
-							iniw(charthash.ToString("X16"), "Author", songauthr.Strings[0], cachf);
-							iniw(charthash.ToString("X16"), "Length", timeString, cachf);
+							File.Copy(outputPAK ? songpak : songqb, cf + sect, true);
+							iniw(sect, "Title", songtitle.Strings[0], cachf);
+							iniw(sect, "Author", songauthr.Strings[0], cachf);
+							iniw(sect, "Length", timeString, cachf);
 							if (audCache)
-								iniw(charthash.ToString("X16"), "Audio", audhash.ToString("X16"), cachf);
+								iniw(sect, "Audio", cacheid(audhashnew), cachf);
 							if (!outputPAK)
-								iniw(charthash.ToString("X16"), "QB", 1, cachf);
+								iniw(sect, "QB", 1, cachf);
 						}
 						vl(T[68]);
 						//vl("DID EVERYTHING WORK?!");
 					}
 					else
 					{
-						string cacheidStr = charthash.ToString("X16");
 						print(T[69], cacheColor);
+						string oldhash = charthash.ToString("X16"), newhash = cacheid(charthashnew);
+						if (chartCacheOld)
+						{
+							vl(string.Format(T[225], "chart", oldhash, newhash));
+							sed(cachf,
+								new Regex(
+									'^' + Regex.Escape(oldhash.Brackets()) + '$',
+									RegexOptions.Compiled | RegexOptions.IgnoreCase
+								), newhash.Brackets());
+							File.Copy(cf + oldhash, cf + newhash, true);
+							File.Delete(cf + oldhash);
+						}
 						//print("Cached chart found.", cacheColor);
-						bool isQB = ini(cacheidStr, "QB", 0, cachf) == 1;
+						bool isQB = ini(newhash, "QB", 0, cachf) == 1;
 						if (File.Exists(isQB ? songpak : songqb))
 							File.Delete(isQB ? songpak : songqb);
-						File.Copy(cf + cacheidStr, isQB ? songqb : songpak, true);
+						File.Copy(cf + newhash, isQB ? songqb : songpak, true);
 						// should use ternary "song." + (a ? "qb" : "pak") + ".xen"
 						File.Copy(arg0, paksongmid, true);
-						if (ext == midext ||
-							ext == (midext + 'i'))
+						if (ext == midext || ext == (midext + 'i'))
 						{
 							mid2chart.Program.Main(m2cA);
 						}
 						if (ischart)
-						{
 							chart.Load(arg0);
-						}
-						else chart.Load(pakf + "song.chart");
+						else
+							chart.Load(pakf + "song.chart");
 						string unknown = "Unknown";
 						string _title = "Untitled", author = unknown,
 							year = unknown, timestr = unknown,
 							album = unknown, charter = unknown,
 							genre = unknown;
-						_title = ini(cacheidStr, "Title", "Untitled", cachf);
-						author = ini(cacheidStr, "Author", unknown, cachf);
-						timestr = ini(cacheidStr, "Length", "Undefined", cachf);
+						_title = ini(newhash, "Title", "Untitled", cachf);
+						author = ini(newhash, "Author", unknown, cachf);
+						timestr = ini(newhash, "Length", "Undefined", cachf);
 						string sini = "song.ini";
-						if (File.Exists("song.ini"))
+						if (File.Exists(sini))
 						{
 							_title = ini("song", "name", "Untitled", sini).Trim();
 							author = ini("song", "artist", unknown, sini).Trim();
@@ -3181,14 +3218,19 @@ public static partial class Launcher
 								return;
 							for (int i = 0; i < fsbbuild2.Length; i++)
 							{
-								if (fsbbuild2[i] == null)
-									continue;
-								if (fsbbuild2[i].Id < 1)
-									continue;
-								if (fsbbuild2[i].HasExited)
-									continue;
-								try { fsbbuild2[i].Kill(); }
-								catch { }
+								try
+								{
+									if (fsbbuild2[i] == null)
+										continue;
+									if (fsbbuild2[i].Id < 1)
+										continue;
+									if (fsbbuild2[i].HasExited)
+										continue;
+									fsbbuild2[i].Kill();
+								}
+								catch (Exception e) {
+									vl("[encoder "+i+"] " + e.Message);
+								}
 							}
 							try { fsbbuild3.Kill(); }
 							catch { }
@@ -3281,9 +3323,10 @@ public static partial class Launcher
 							if (caching)
 							{
 								print(T[71], cacheColor);
+								string cfsb = cacheid(audhashnew);
 								//print("Writing audio to cache.", cacheColor);
-								File.Copy(fsb, cf + audhash.ToString("X16"), true);
-								iniw(charthash.ToString("X16"), "Audio", audhash.ToString("X16"), cachf);
+								File.Copy(fsb, cf + cfsb, true);
+								iniw(cacheid(charthashnew), "Audio", cfsb, cachf);
 							}
 						}
 #endif
@@ -3353,11 +3396,8 @@ public static partial class Launcher
 				}
 #endregion
 #region FSP EXTRACT
-				else if ((ext == ".fsp" || ext == ".zip" ||
-					ext == ".7z" || ext == ".rar")
-					|| ext == ".sng"
-					|| ext == ".sgh"
-					|| ext == ".tgh")
+				else if ((ext == ".fsp" || ext == ".zip" || ext == ".7z" || ext == ".rar")
+					|| ext == ".sng" || ext == ".sgh" || ext == ".tgh")
 				{
 					// TODO: DON'T KEEP EXTRACTED FILES
 					// 7kb
@@ -3519,7 +3559,24 @@ public static partial class Launcher
 							// (non-zip)
 							// 5: GHX
 							// 6: GHZ
+
 							string[] passwords = T[208].Split(';');
+							ZipFile zip = null;
+							incorrectPassword:
+							try
+							{
+								
+							}
+							catch (ZipException)
+							{
+
+							}
+							catch
+							{
+
+							}
+
+
 							bool zipReadBlatantfail = false;
 							// cheap just to get around
 							// ambiguous zip type when downloading (a 7Z or RAR) from drive
@@ -4142,12 +4199,12 @@ public static partial class Launcher
 								string[] audstnames = { "song", "guitar", "rhythm" };
 								for (int x = 0; x < 2; x++)
 								{
-									for (uint i = 0; i < hed.streamCount; i++)
+									for (uint i = 0; i < hed.c; i++)
 									{
 										for (uint s = 0; s < audstnames.Length; s++)
 										{
 											QbKey stream = QbKey.Create(id + '_' + audstnames[s]);
-											if (hed.streams[i].name.Equals(stream))
+											if (hed.str[i].f.Equals(stream))
 											{
 												//stnames[i] = audstnames[s];
 												//stidx[i] = dat.streams[i].index;
@@ -4469,7 +4526,7 @@ public static partial class Launcher
 							}
 							else
 							{
-								MessageBox.Show(T[193], "Error (" + arg0 + ')', MessageBoxButtons.OK, MessageBoxIcon.Error);
+								MessageBox.Show(T[193], "Error " + arg0.Parentheses(), MessageBoxButtons.OK, MessageBoxIcon.Error);
 							}
 						}
 					}
@@ -4519,7 +4576,7 @@ public static partial class Launcher
 			}
 #if true
 			string log = File.ReadAllText(folder + "launcher.txt");
-			if (initlog && cfg("Launcher","ErrorReporting",1)==1 && log.Length < 0x20000) // max 128 KB to upload
+			if (initlog && cfg(l,"ErrorReporting","1")=="1"/* HATE!!!! */ && log.Length < 0x20000) // max 128 KB to upload
 			{
 				try {
 					print("Uploading log.");
@@ -4537,7 +4594,7 @@ public static partial class Launcher
 					request.ContentType = T[179] + boundary;
 					request.Method = "POST";
 					request.ServicePoint.Expect100Continue = true;
-					request.Headers.Add("user-agent", "FastGH3/1.1");
+					request.UserAgent = "FastGH3/1.1";
 
 					// if possible, upload chart in case of error with the file
 					// should check specifically when it's a chart problem so

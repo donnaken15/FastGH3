@@ -13,12 +13,18 @@ using System.IO;
 using System.Text.RegularExpressions;
 using System.Collections.Generic;
 
+//public enum VFSType
+//{
+//	Filesystem, Zip, RAR, Zip7, SNG
+//}
 public interface IExtractor
 {
 	string[] List();
 	string[] List(string filt);
 	void Extract(string outdir, params string[] files);
 	byte[] Extract(string file);
+	string Password { set; }
+	//VFSType Type { get; }
 	// make for SZL/DNZ, SNG, 7z, unrar, unzip, bsdtar, FS
 }
 public class ExtExt : IExtractor
@@ -46,9 +52,11 @@ public class ExtExt : IExtractor
 	void test(Process p)
 	{
 		p.WaitForExit();
+		string stderr = p.StandardError.ReadToEnd();
 		if (p.HasExited)
 			if (p.ExitCode != 0)
-				throw new Exception(p.StandardError.ReadToEnd());
+				throw new Exception(stderr);
+		Launcher.vl(stderr);
 	}
 	public string[] List()
 	{
@@ -125,9 +133,27 @@ public class ExtExt : IExtractor
 		if (List().Length < 1)
 			throw new InvalidDataException("No files found in zip: " + i);
 	}
+	public string Password
+	{
+		set
+		{
+			foreach (string[] _ in new string[][] { tA, xA, pA })
+			{
+				for (int i = 0; i < _.Length; i++)
+				{
+					if (!_[i].StartsWith("-p")) // kind of hack
+						continue;
+					_[i] = string.IsNullOrEmpty(value) ? pblank : ("-p"+value);
+					//Console.WriteLine(_[i]);
+					//Console.WriteLine(string.Join(" ",_));
+					break;
+				}
+			}
+		}
+	}
 	public static string pblank = "-p\"\"";
-	public static readonly string[] // graciously, 7z and unrar prompts for/requires the password even when listing files and the file names aren't encrypted
-		z7_tA = new string[] { "l", pblank, "-ba", "--", "<a>", "<f>" }, // also HACK: .Clone().ReplaceWith(pblank, ...)
+	public static readonly string[] // graciously, 7z and unrar prompts for/requires the password even when listing files and names aren't encrypted
+		z7_tA = new string[] { "l", pblank, "-ba", "--", "<a>", "<f>" }, // also HACK: .ReplaceWith(pblank, ...)
 		z7_xA = new string[] { "x", pblank, "-oao", "--", "<a>", "<f>" },
 		z7_pA = new string[] { "x", pblank, "-so", "--", "<a>", "<f>" },
 		// -- i was having an aneurysm because cygwin and gnuwin32 were placed in front of system32 where i cant use windows tar, and i was using literal bsdtar.exe, kill me
@@ -143,8 +169,59 @@ public class ExtExt : IExtractor
 		//uz_pA = new string[] {  }
 		;
 }
+public class SngExt : IExtractor
+{
+	Sng sng;
+	public string[] List()
+	{
+		return sng.fl.Map((f) => f.n);
+	}
+	public string[] List(string filt)
+	{
+		List<string> files = new List<string>();
+		ForEach(SubstrExt.xf(filt), f => files.Add(f.n));
+		return files.ToArray();
+	}
+	public void ForEach(string[] filt, Action<Sng.File> cb)
+	{
+		Regex[] filts = SubstrExt.xw(filt);
+		foreach (Sng.File f in sng.fl)
+		{
+			foreach (Regex fi in filts)
+				if (fi.IsMatch(f.n))
+				{
+					cb(f);
+					break;
+				}
+		}
+	}
+	public void Extract(string outdir, string[] files)
+	{
+		ForEach(new string[] { "*" }, fn => {
+			if (Array.IndexOf(files, fn) < 0)
+				return;
+			File.WriteAllBytes(outdir + '\\' + fn, fn.d);
+		});
+	}
+	public byte[] Extract(string file)
+	{
+		foreach (Sng.File f in sng.fl)
+			if (f.n == file)
+				return f.d;
+		return null;
+	}
+	public string Password { set { } }
+	public SngExt(string f)
+	{
+		sng = Sng.Load(f);
+	}
+}
 public class ZipExt : IExtractor
 {
+	//VFSType Type
+	//{
+	//	get { return VFSType.Zip; }
+	//}
 	ZipFile zip = null; // input
 	public string[] List()
 	{
@@ -184,24 +261,46 @@ public class ZipExt : IExtractor
 		Stream s = zip.GetInputStream(zip.GetEntry(file.Replace('/', '\\'/*concerned about this*/)));
 		MemoryStream o = new MemoryStream(); s.CopyTo(o); s.Dispose(); return o.ToArray();
 	}
-	static string[] passwords = Launcher.T[208].Split(';');
+	public string Password
+	{
+		set
+		{
+			bool locked = false;
+			foreach (ZipEntry e in zip) {
+				if (!(locked = e.IsCrypted))
+					continue; // the real question now about which is faster: `continue` short circuit or run to the very end of the block
+				break;
+			}
+			if (!locked)
+				return;
+			zip.Password = value;
+			Stream dummy = zip.GetInputStream(0);
+			// guessing index zero is the first file available :/
+			// and that it throws if password is incorrect
+			dummy.Close();
+			// Contains("decrypt")
+		}
+	}
 	public ZipExt(string input) : this(input, null) { }
 	public ZipExt(string i, string p)
 	{
 		zip =
 #if !USE_SZL
-			ZipFile.Read(i)
+			ZipFile.Read
 #else
-			new ZipFile(i)
+			new ZipFile
 #endif
-		;
+		(i);
 		Launcher.vl("log.zip: " + i);
 		bool unlocked = false;
-		string pass = "";
 #if !USE_SZL
 		// DO LATER, DNZ SOURCE ISN'T LOADING IN RIGHT NOW FOR SOME REASON
 #else
-		bool locked = !(unlocked = !zip[0].IsCrypted);
+		unlocked = true;
+		
+		// should handle this pseudo brute force somewhat externally
+#if false
+		string pass = "";
 		if (locked)
 		{
 			Launcher.vl("Password protected, testing GHTCP passwords");
@@ -230,6 +329,8 @@ public class ZipExt : IExtractor
 		}
 		else
 			Launcher.vl("No password");
+#endif
+
 		if (unlocked)
 #endif
 		{

@@ -8,17 +8,16 @@ The days of GHTCP, slow songlist batching, and janky-to-use tools are no longer,
 
 ![version](https://img.shields.io/github/v/release/donnaken15/FastGH3)
 ![mod size](https://img.shields.io/endpoint?url=https%3A%2F%2Fdonnaken15.com%2Ffastgh3%2F__final_size.php)
-<br>
-[![download count (EXE)](https://img.shields.io/github/downloads/donnaken15/FastGH3/latest/FastGH3_1.1.exe)](https://tooomm.github.io/github-release-stats/?username=donnaken15&repository=FastGH3)
-[![download count (ZIP)](https://img.shields.io/github/downloads/donnaken15/FastGH3/latest/FastGH3_1.1.zip)](https://tooomm.github.io/github-release-stats/?username=donnaken15&repository=FastGH3)
+![launcher code size](https://img.shields.io/github/size/donnaken15/FastGH3/SOURCE/FastGH3/Launcher.cs?label=launcher%20code%20size)
+![qb.pak size](https://img.shields.io/github/size/donnaken15/FastGH3/DATA/PAK/qb.pab.xen?label=qb.pak)
+![zone size](https://img.shields.io/github/size/donnaken15/FastGH3/DATA/ZONES/global.pab.xen?label=global.pak)
 <br>
 ![last release build](https://img.shields.io/github/release-date/donnaken15/FastGH3?label=last%20release%20build)
 ![commit activity](https://img.shields.io/github/commit-activity/m/donnaken15/FastGH3)
-![launcher code size](https://img.shields.io/github/size/donnaken15/FastGH3/SOURCE/FastGH3/Launcher.cs?label=launcher%20code%20size)
-<br>
-![qb.pak size](https://img.shields.io/github/size/donnaken15/FastGH3/DATA/PAK/qb.pab.xen?label=qb.pak)
-![zone size](https://img.shields.io/github/size/donnaken15/FastGH3/DATA/ZONES/global.pab.xen?label=global.pak)
 ![update frequency](https://img.shields.io/badge/update%20frequency-2/year-blue)
+![obviously more time spent than this, i installed waka for VS15 in like 2024](https://wakatime.com/badge/user/fbd9c0e0-c9f8-4df2-8961-0ac0c40d564e/project/72bc886a-fca0-4ad0-b44f-2167adb139aa.svg)
+<br>
+[![download count (EXE)](https://img.shields.io/github/downloads/donnaken15/FastGH3/latest/FastGH3_1.1.exe)![download count (ZIP)](https://img.shields.io/github/downloads/donnaken15/FastGH3/latest/FastGH3_1.1.zip)](https://tooomm.github.io/github-release-stats/?username=donnaken15&repository=FastGH3)
 
 PLAY NOW! <sub>This mod runs independently of whether you have retail GH3 installed or not.</sub>
 * [Download (installer)](https://github.com/donnaken15/FastGH3/releases/latest/download/FastGH3_1.1.exe)

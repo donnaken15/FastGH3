@@ -11,7 +11,7 @@ public struct Sng
 	public uint v;
 	public byte[] xm;
 	public Dictionary<string, string> m;
-	public List<File> fl;
+	public File[] fl;
 	public struct File {
 		public string n;
 		public byte[] d;
@@ -44,7 +44,7 @@ public struct Sng
 		ulong idxsize = br.ReadUInt64();
 		test = f.Position;
 		ulong fcount = br.ReadUInt64();
-		sng.fl = new List<File>();
+		sng.fl = new File[fcount];
 		for (ulong i = 0; i < fcount; i++)
 		{
 			byte fnamelen = br.ReadByte();
@@ -57,10 +57,7 @@ public struct Sng
 			for (int x = 0; x < (int)fsize; x++)
 				data[x] ^= (byte)(sng.xm[x & 0xF] ^ ((byte)x));
 			f.Position = oldpos;
-			sng.fl.Add(new File() {
-				d = data,
-				n = name
-			});
+			sng.fl[i] = new File() { d = data, n = name };
 		}
 		if ((ulong)(f.Position - test) != idxsize)
 			Console.WriteLine(Launcher.T[203]);

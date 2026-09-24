@@ -14,6 +14,9 @@ static class SubstrExt
 	public static string Parentheses(this string v) {
 		return '(' + v + ')';
 	}
+	public static string Brackets(this string v) {
+		return '[' + v + ']';
+	}
 	public static bool Quoted(this string v) {
 		return v.StartsWith("\"") && v.EndsWith("\"");
 	}
@@ -131,7 +134,7 @@ static class SubstrExt
 		T[] n = ((T[])v.Clone());
 		for (var i = 0; i < v.Length; i++)
 		{
-			if (!object.Equals(n[i],replace))
+			if (!Equals(n[i],replace))
 				continue;
 			n[i] = with;
 		}

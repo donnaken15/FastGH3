@@ -168,7 +168,7 @@ mode_index = {
 fastgh3_build = '1.1-999011111'
 fastgh3_branch = main
 bleeding_edge = 1
-build_timestamp = [07 26 2026]
+build_timestamp = [09 24 2026]
 
 random_seed = -1
 // ^ originally 107482099
@@ -306,6 +306,7 @@ script guitar_startup
 			] }
 		]
 		GetArraySize \{icc}
+		iccs = <array_size>
 		i = 0
 		begin
 			ii = (<icc>[<i>].#"0x00000000")
@@ -325,7 +326,7 @@ script guitar_startup
 			repeat <array_size>
 			Increment \{i}
 			// 2MS >:(
-		repeat <array_size>
+		repeat <iccs> // wait wtf was i doing here
 		if NOT ($current_speedfactor > 0.0)
 			if FGH3Config \{sect='Player' 'Speed' #"0x1ca1ff20"=1.0}
 				printf \{'Can\'t have zero percent speed!!!!!'}

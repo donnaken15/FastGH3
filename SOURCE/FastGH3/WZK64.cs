@@ -5,6 +5,7 @@ using System.Text;
 // (not) try at implementing some
 // basic hash generation like CRC32 // NOT EVEN CLOSE!!
 
+// DEPRECATING!
 static class WZK64
 {
 	public static ulong Create(char[] data)

@@ -59,6 +59,7 @@ class Test
 		@"E:\Lightning Bolt - Dream Genie (RB4 Convert).rar",
 		@"C:\Program Files (x86)\FastGH3\SOURCE\FastGH3\Ziptest\bin\Release\test.zip",
 		@"E:\chartmisc\customs\Paganini No.24\test.rar",
+		@"E:\chartmisc\customs\Paganini No.24\test2.rar",
 		@"E:\chartmisc\customs\Paganini No.24\test2.zip",
 	};
 	struct proctest
@@ -78,14 +79,15 @@ class Test
 		
 		proctest[] pt = {
 			new proctest() { exe = "7z", tA = ExtExt.z7_tA, xA = ExtExt.z7_xA, pA = ExtExt.z7_pA, },
-			new proctest() { exe = @"E:\charting\songs\43burnt\UnRAR", tA = ExtExt.ur_tA, xA = ExtExt.ur_xA, pA = ExtExt.ur_pA, },
-			new proctest() { exe = "tar", tA = ExtExt.bt_tA, xA = ExtExt.bt_xA, pA = ExtExt.bt_pA, },
+			new proctest() { exe = @"C:\Program Files (x86)\UniExtract\bin\x64\UnRAR", tA = ExtExt.ur_tA, xA = ExtExt.ur_xA, pA = ExtExt.ur_pA, },
+			//new proctest() { exe = "tar", tA = ExtExt.bt_tA, xA = ExtExt.bt_xA, pA = ExtExt.bt_pA, },
 		};
 
 		foreach (proctest x in pt)
 		{
-			test = new ExtExt(files[6], x.exe, x.tA, x.xA, x.pA);
-			list = test.List("*");
+			test = new ExtExt(files[7], x.exe, x.tA, x.xA, x.pA);
+			test.Password = "123";
+			list = test.List("*.opus");
 
 			Console.WriteLine("----------------");
 			foreach (string fn in list)
@@ -99,7 +101,23 @@ class Test
 			}
 		}
 
-#if true
+		Console.WriteLine("----- SNG -----");
+		test = new SngExt(@"E:\chartmisc\rootmess\Filter - Hey Man Nice Shot (Harmonix).sng");
+		list = test.List("*.mid;*.chart");
+
+		Console.WriteLine("----------------");
+		foreach (string fn in list)
+			Console.WriteLine("<< {0} >>", fn);
+		Console.WriteLine("----------------");
+
+		foreach (string fn in list)
+		{
+			Console.WriteLine("{0}: {1}", fn, test.Extract(fn).Length);
+			GC.Collect();
+		}
+
+
+#if false
 		string pass = null;
 		IExtractor test2;
 		retrypass:

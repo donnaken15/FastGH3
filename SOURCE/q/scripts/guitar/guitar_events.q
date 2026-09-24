@@ -1004,35 +1004,35 @@ script GuitarEvent_SongWon_Spawned
 	endif
 	Change \{old_song = None}
 	if NOT ($devil_finish = 1)
-			if NOT ($battle_sudden_death = 1)
-				UnPauseGame
-				if NOT ($boss_battle = 1 || $game_mode = p2_battle)
-					Transition_Play \{Type = songwon}
-				else
-					if ($boss_battle = 1)
-						SoundEvent \{event = You_Rock_End_SFX}
-					endif
-					Transition_Play \{Type = battleend}
-					//Wait \{3 seconds}
-				endif
-				if NOT ($fastgh3_extra.original_stream_name = bossdevil)
-					Transition_Wait
-				endif
-				Change \{current_transition = None}
-				PauseGame
-			else
-				UnPauseGame
+		if NOT ($battle_sudden_death = 1)
+			UnPauseGame
+			if NOT ($boss_battle = 1 || $game_mode = p2_battle)
 				Transition_Play \{Type = songwon}
-				spawnscriptnow \{wait_and_play_you_rock_movie}
-				killspawnedscript \{name = jiggle_text_array_elements}
-				spawnscriptnow \{jiggle_text_array_elements params = {id = yourock_text time = 1.0 wait_time = 3000 explode = 1}}
-				spawnscriptnow \{Sudden_Death_Helper_Text params = {parent_id = yourock_text}}
-				wait \{0.1 seconds}
-				spawnscriptnow \{waitandkillhighway}
-				wait \{4 seconds}
-				Change \{current_transition = None}
-				PauseGame
+			else
+				if ($boss_battle = 1)
+					SoundEvent \{event = You_Rock_End_SFX}
+				endif
+				Transition_Play \{Type = battleend}
+				//Wait \{3 seconds}
 			endif
+			if NOT ($fastgh3_extra.original_stream_name = bossdevil)
+				Transition_Wait
+			endif
+			Change \{current_transition = None}
+			PauseGame
+		else
+			UnPauseGame
+			Transition_Play \{Type = songwon}
+			spawnscriptnow \{wait_and_play_you_rock_movie}
+			killspawnedscript \{name = jiggle_text_array_elements}
+			spawnscriptnow \{jiggle_text_array_elements params = {id = yourock_text time = 1.0 wait_time = 3000 explode = 1}}
+			spawnscriptnow \{Sudden_Death_Helper_Text params = {parent_id = yourock_text}}
+			wait \{0.1 seconds}
+			spawnscriptnow \{waitandkillhighway}
+			wait \{4 seconds}
+			Change \{current_transition = None}
+			PauseGame
+		endif
 	else
 		spawnscriptnow GH_BossDevil_Death_Transition_SFX
 		UnPauseGame

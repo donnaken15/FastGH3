@@ -64,8 +64,8 @@ Creating fretbar arrays...
 Collecting garbage...
 Creating marker arrays...
 Aligning pointers...
-Compiling PAK.
-Writing PAK to cache.
+Compiling chart.
+Writing compiled chart to cache.
 DID EVERYTHING WORK?!
 Cached chart found.
 Waiting for song encoding to finish.
@@ -223,3 +223,4 @@ Insufficient arguments.
 Cannot find a file indicating of containing highway GFX.
 global.pak isn't named correctly.
 This song file is encrypted. Enter the password:\n\n\nThis is likely not a GHTCP export file as the passwords used by the program were tested automatically on this file, but have failed.\n(OR THIS IS A BUG ON MY PART)
+Renaming old cached {0}: {1} => {2}
