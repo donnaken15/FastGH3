@@ -34,16 +34,16 @@ public static partial class Launcher
 	[DllImport("kernel32.dll", EntryPoint = "GetPrivateProfileSectionNames", CharSet = CharSet.Unicode)]
 	public static extern int GSN(char[] s, int n, string f);
 	[DllImport("kernel32.dll", EntryPoint = "WritePrivateProfileString", CharSet = CharSet.Unicode)]
-	public static extern bool WSec(string a, string s, string f);
+	public static extern bool WSec(string a, string s, string f); // apparently works just like Section
 	[DllImport("kernel32.dll", EntryPoint = "WritePrivateProfileString", CharSet = CharSet.Unicode)]
 	public static extern bool WStr(string a, string k, string s, string f);
 	//https://www.pinvoke.net/default.aspx/kernel32.GetPrivateProfileSectionNames
 	public static string[] sn(string i)
 	{
 		char[] buf = new char[0x20000];
-		// being generous for people playing 6500 songs
+		// being generous for people playing <s>6500</s> 7700 songs
 		// deusdeceptor's brain damage will not take kindly to this
-		// (13+3+1)*(6553*1)
+		// (13+3+1)*(7710*1) | floor(0x20000/(13+3+1))
 		//hash+
 		//  prefix("URL")+
 		//       nullterm
@@ -62,13 +62,13 @@ public static partial class Launcher
 		Array.Resize(ref _, len * 2);
 		return Encoding.Unicode.GetString(_);
 	}
-	public static int ini(string a, string k, int d, string f) { return GI(a, k, d, IF(f)); }
-	public static int cfg(string a, string k, int d) { return GI(a, k, d, inif); }
-	public static string ini(string s, string k, string d, string f){ return ini(s, k, d, 0x200, f); } // for being lazy
-	public static string cfg(string s, string k, string d, int i)	{ return ini(s, k, d, i, inif); }
-	public static string cfg(string s, string k, string d)			{ return ini(s, k, d, 0x200, inif); } // for being lazy
-	public static void iniw(string s, string k, object d, string f) { WStr(s, k, d.ToString(), f); }
-	public static void cfgW(string s, string k, object d)			{ iniw(s, k, d, inif); }
+	public static int ini(string a, string k, int d, string f) => GI(a, k, d, IF(f));
+	public static int cfg(string a, string k, int d) => GI(a, k, d, inif);
+	public static string ini(string s, string k, string d, string f)=> ini(s, k, d, 0x200, f); // for being lazy
+	public static string cfg(string s, string k, string d, int i)	=> ini(s, k, d, i, inif);
+	public static string cfg(string s, string k, string d)			=> ini(s, k, d, 0x200, inif); // for being lazy
+	public static void iniw(string s, string k, object d, string f) => WStr(s, k, d.ToString(), IF(f));
+	public static void cfgW(string s, string k, object d)			=> iniw(s, k, d, inif);
 
 	// must always be mod directory, current directory will always be the
 	// chart location, even when using absolute chart paths all the time
@@ -81,10 +81,8 @@ public static partial class Launcher
 	public static string sv = ikeys[6];
 	public static string lshv = ikeys[7];
 	public static string stf = ikeys[3];
-	public static string IF(string f) // ini path fix
-	{
-		return Path.IsPathRooted(f) ? f : (Directory.GetCurrentDirectory() + '\\' + f);
-	}
+	/// ini path fix
+	public static string IF(string f) => Path.IsPathRooted(f) ? f : (Directory.GetCurrentDirectory() + '\\' + f);
 #endregion
 
 	public static string
@@ -103,16 +101,12 @@ public static partial class Launcher
 	static string GH3EXEPath;
 
 	// from https://stackoverflow.com/questions/1266674
-	public static string NP(string path)
-	{
-		return Path.GetFullPath(new Uri(path).LocalPath)
-					.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-					.ToUpperInvariant();
-	}
+	public static string NP(string path) => Path.GetFullPath(new Uri(path).LocalPath)
+		.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).ToUpperInvariant();
 
 #region little functions
-	public static void killgame()	{ cfgW("Temp", ks, 1); }
-	public static void unkillgame()	{ cfgW("Temp", ks, 0); }
+	public static void killgame()   => cfgW("Temp", ks, 1);
+	public static void unkillgame()	=> cfgW("Temp", ks, 0);
 	// copy song video
 	static void cSV(string bik)
 	{
@@ -179,10 +173,7 @@ public static partial class Launcher
 		// TODO: send Ctrl-C to encoder process
 	}
 
-	static void die()
-	{
-		Process.GetCurrentProcess().Kill();
-	}
+	static void die() => Process.GetCurrentProcess().Kill();
 	static uint Eswap(uint v) => ((v & 0xFF) << 24) | ((v & 0xFF00) << 8) | ((v & 0xFF0000) >> 8) | ((v & 0xFF000000) >> 24);
 	static TimeSpan time => DateTime.UtcNow - Process.GetCurrentProcess().StartTime.ToUniversalTime();
 	static string ms => "<" + (time.TotalMilliseconds / 1000).ToString("0.000") + ">";
@@ -279,16 +270,13 @@ public static partial class Launcher
 	public static string cacheid(ulong i) // deliberately case insensitive because windows
 	{
 		ulong ii = i ^ 0xE5294DD1B56909DAUL; // reverse("acailovesfgh3") // that's right boiiii // it's true!
-		char[] cc = new char[13];
-		for (int ci = cc.Length - 1; ci >= 0; ci--)
+		char[] cc = new char[13]; // tried finding a most set upper bits const, MAX_ULL.str(36)=="3w5..."
+		for (int ci = cc.Length - 1; ci >= 0; ci--, ii /= 36)
 		{
 			byte c = (byte)(ii % 36);
-			if (c >= 10)
-				c += 7;
-			cc[ci] = (char)(c + 0x30);
-			ii /= 36;
+			cc[ci] = (char)(c + (c >= 10 ? 0x37 : 0x30));
 		}
-		return string.Join("", cc);
+		return new string(cc);
 	}
 	public static void sed(string f, Regex r, string p)
 	{
@@ -329,13 +317,15 @@ public static partial class Launcher
 						p += ".exe";
 					else break;
 				}
+				if (File.Exists(p))
+					return p;
 			}
 		return "";
 		//throw new FileNotFoundException(new FileNotFoundException().Message, exe);
 	}
 
 	static string fmtSyms = "atbcylg";
-	//                   lol
+	//					lol
 	public static string FormatText(string inp, string[] p)
 	{
 		string f = inp;
@@ -417,7 +407,7 @@ public static partial class Launcher
 			//if (wl)
 			//_l("track "+l.ToString()+": "+(p*100).ToString("0.0"), true);
 			lx = (short)Console.CursorLeft;
-			ly = (short)Console.CursorTop;
+			ly = (short)Console.CursorTop; // because windows console allows up to 32767 lines using registry hack
 			Console.SetCursorPosition(8, pbl[l]);
 			Console.Write((p * 100).ToString("0").PadLeft(3));
 			Console.CursorLeft += 3;
@@ -467,7 +457,7 @@ public static partial class Launcher
 			return why;
 			//if (!c.HasExited) // uhh
 			//	c.WaitForExit();
-		} catch { return null ; }
+		} catch { return null; }
 	}
 	public static float alen(string f)
 	{
@@ -814,9 +804,9 @@ public static partial class Launcher
 			}
 			else
 				print(T[190]);
-#endregion
+			#endregion
 			retryExe:
-			GH3EXEPath = NP(folder + "game" + (!File.Exists(GH3EXEPath) ? "!" : "") + ".exe");
+			GH3EXEPath = NP(folder + "game" + (!File.Exists(GH3EXEPath = folder + "game.exe") ? "!" : "") + ".exe");
 			if (!File.Exists(GH3EXEPath))
 			{
 				if (MessageBox.Show(T[209], "Error",
@@ -1594,11 +1584,11 @@ public static partial class Launcher
 					//im stupid
 					//this cache stuff is a mess
 					ulong charthash = WZK64.Create(File.ReadAllBytes(arg0));
-					ulong charthashnew = XXH64.HashFile(arg0);
+					ulong charthashnew = XXH64.file(arg0);
 					if (File.Exists(bini))
 					{
 						charthash ^= WZK64.Create(File.ReadAllBytes(bini));
-						charthashnew ^= XXH64.HashFile(bini);
+						charthashnew ^= XXH64.file(bini);
 					}
 					// hate me*
 					bool isBoss = false, gotBossScr = false, boss_useSP = true, boss_defProps = true;
@@ -1617,14 +1607,14 @@ public static partial class Launcher
 							//if ((!notjust3trax) || (notjust3trax && i != 0))
 							why = File.ReadAllBytes(audiostreams[i]);
 							audhash ^= WZK64.Create(why);
-							audhashnew ^= XXH64.HashBytes(why);
+							audhashnew ^= XXH64.bytes(why);
 						}
 						if (nj3t)
 							for (int i = 0; i < nj3ts.Count; i++)
 							{
 								why = File.ReadAllBytes(nj3ts[i]);
 								audhash ^= WZK64.Create(why);
-								audhashnew ^= XXH64.HashBytes(why);
+								audhashnew ^= XXH64.bytes(why);
 							}
 						string ocid = audhash.ToString("X16");
 						string ncid = cacheid(audhashnew);
@@ -3395,626 +3385,6 @@ public static partial class Launcher
 					}
 				}
 #endregion
-#region FSP EXTRACT
-				else if ((ext == ".fsp" || ext == ".zip" || ext == ".7z" || ext == ".rar")
-					|| ext == ".sng" || ext == ".sgh" || ext == ".tgh")
-				{
-					// TODO: DON'T KEEP EXTRACTED FILES
-					// 7kb
-					pt(2);
-					//log.WriteLine("\n######### FSP EXTRACT PHASE #########\n");
-					print(T[78], cacheColor);
-					//print("Detected song package.", cacheColor);
-					ulong fsphash = WZK64.Create(File.ReadAllBytes(arg0));
-					string fsphashStr = fsphash.ToString("X16");
-					bool fspcache = false;
-					if (caching)
-					{
-						print(T[21], cacheColor);
-						if (Array.IndexOf(sn(cachf), "ZIP" + fsphashStr) != -1)
-						{
-							vl(T[79], cacheColor);
-							fspcache = true;
-						}
-					}
-					//bool compiled = false;
-					List<string> multichartcheck = new List<string>();
-					string tmpf = cf + fsphashStr + '\\', selectedtorun = "";
-					if (!caching)
-					{
-						tmpf = Path.GetTempPath() + "Z.FGH3.TMP\\";
-						if (Directory.Exists(tmpf))
-						// WHY ARE YOU PUTTING DESKTOP.INI IN YOUR CHART FOLDERS
-						// *coming from someone who has hidden files shown
-						// when it's not a default option on windows
-						//Directory.Delete(tmpf, true);
-						{
-							vl("Deleting old FSP temp folder");
-							foreach (string f in Directory.GetFiles(tmpf, "*.*", SearchOption.TopDirectoryOnly))
-							{
-								try
-								{
-									File.Delete(f);
-								}
-								catch
-								{
-
-								}
-							}
-						}
-						else
-							Directory.CreateDirectory(tmpf);
-					}
-					if (!fspcache && caching)
-						print(T[80], cacheColor);
-					else
-					{
-						if (fspcache && Directory.Exists(tmpf) && caching)
-							print(T[81], cacheColor);
-						else if (!Directory.Exists(tmpf))
-							print(T[82], cacheColor);
-					}
-					if (fspcache && Directory.Exists(tmpf) && caching)
-					{
-						vl("Is cached FSP");
-						// freaking copy and paste
-						foreach (string ff in Directory.GetFiles(tmpf, "*.*", SearchOption.AllDirectories))
-						{
-							string f = ff.ToLower();
-							string foundtext = string.Format(T[195], f);
-							if (f.EndsWith(".pak") ||
-								f.EndsWith(".pak.xen") ||
-								f.EndsWith(".pak.ps3") ||
-								f.EndsWith(chartext) ||
-								f.EndsWith(midext) ||
-								f.EndsWith(".sng"))
-							{
-								vl(foundtext, FSPcolor);
-								killgame();
-								multichartcheck.Add(f);
-								selectedtorun = f;
-							}
-							if (f.EndsWith(".fsb") ||
-								f.EndsWith(".fsb.xen") ||
-								f.EndsWith(".fsb.ps3") ||
-								f.EndsWith(".dat") ||
-								f.EndsWith(".dat.xen") ||
-								f.EndsWith(".dat.ps3"))
-							{
-								vl(foundtext, FSPcolor);
-								killgame();
-							}
-							if (f == "song.ini" ||
-								f == "boss.ini" ||
-								f == "background.bik")
-							{
-								vl(foundtext, FSPcolor);
-							}
-							if (f.EndsWith(".ogg") ||
-								f.EndsWith(".mp3") ||
-								f.EndsWith(".wav") ||
-								f.EndsWith(".opus"))
-							{
-								vl(string.Format(T[195], "audio"), FSPcolor);
-							}
-						}
-					}
-					else
-					{
-						if (!Directory.Exists(tmpf))
-							Directory.CreateDirectory(tmpf);
-						if (ext == ".sng")
-						{
-							vl("Is SNG");
-							Sng test = Sng.Load(arg0);
-							Stream sini = File.OpenWrite(tmpf + "\\song.ini");
-							StreamWriter tw = new StreamWriter(sini);
-							tw.WriteLine("[song]");
-							foreach (string key in test.m.Keys)
-							{
-								tw.WriteLine(key + '=' + test.m[key]);
-							}
-							//sini.Close();
-							tw.Dispose();
-							foreach (Sng.File ff in test.fl)
-							{
-								string f = ff.n.ToLower();
-								string foundtext = string.Format(T[195], f);
-								if (f.EndsWith(chartext) ||
-									f.EndsWith(midext))
-								{
-									vl(foundtext, FSPcolor);
-									killgame();
-									multichartcheck.Add(f);
-									selectedtorun = tmpf + f;
-									File.WriteAllBytes(tmpf + ff.n, ff.d);
-								}
-								if (//f == "song.ini" || // haven't found, and it's stored in meta
-									//f == "background.bik" ||
-									f == "boss.ini")
-								{
-									vl(foundtext, FSPcolor);
-									File.WriteAllBytes(tmpf + ff.n, ff.d);
-								}
-								if (f.EndsWith(".ogg") ||
-									f.EndsWith(".mp3") ||
-									f.EndsWith(".wav") ||
-									f.EndsWith(".opus"))
-								{
-									vl(string.Format(T[195], "audio"), FSPcolor);
-									File.WriteAllBytes(tmpf + ff.n, ff.d);
-								}
-							}
-						}
-						else
-						{
-							vl("Zip check");
-							// passwords for GHTCP and GHPCED songs
-							// idgaf lol
-							// 0: SGH
-							// 1: TGH
-							// 2: GHC chart zip
-							// 3: GHT, for built in tracks, contains OGGs
-							// 4: GHP, ???? // DANNY JOHNSON CONFIRMED!!1//1?/!1?!1!//!/??!!/!?!!!1111
-							// (non-zip)
-							// 5: GHX
-							// 6: GHZ
-
-							string[] passwords = T[208].Split(';');
-							ZipFile zip = null;
-							incorrectPassword:
-							try
-							{
-								
-							}
-							catch (ZipException)
-							{
-
-							}
-							catch
-							{
-
-							}
-
-
-							bool zipReadBlatantfail = false;
-							// cheap just to get around
-							// ambiguous zip type when downloading (a 7Z or RAR) from drive
-#if USE_SZL
-							ZipFile file = null;
-#endif
-							try
-							{
-#if !USE_SZL
-								ZipFile.Read(arg0);
-#else
-								file = new ZipFile(arg0);
-#endif
-							}
-							catch
-							{
-								zipReadBlatantfail = true;
-							}
-							if (!Directory.Exists(tmpf))
-								Directory.CreateDirectory(tmpf);
-							vl("Extension: " + ext);
-							if ((ext == ".zip" || ext == ".fsp" || // :(
-								ext == ".sgh" || ext == ".tgh") && !zipReadBlatantfail)
-							{
-								vl("Is ZIP");
-#if !USE_SZL
-								vl("Using DotNetZip");
-#else
-								vl("Using SharpZipLib");
-#endif
-								bool unlocked = false;
-#if !USE_SZL
-								string pass = "";
-								if (!ZipFile.CheckZipPassword(arg0, ""))
-								{
-									for (int i = 0; i < 4; i++)
-									{
-										if (ZipFile.CheckZipPassword(arg0, passwords[i]))
-										{
-											pass = passwords[i];
-											vl("Unlocked ZIP with "+pass);
-											break;
-										}
-									}
-								}
-								using (ZipFile file = ZipFile.Read(arg0))
-#else
-								string pass = null;
-								//if (file.Count < 1)
-								//	goto zeroCount;
-								bool locked = !(unlocked = !file[0].IsCrypted);
-								if (locked)
-								{
-									vl("Password protected, testing GHTCP passwords");
-									for (int i = 0; i < 4; i++)
-									{
-										try
-										{
-											file.Password = passwords[i];
-											Stream dummy = file.GetInputStream(0);
-											// guessing index zero is the first file available :/
-											// and that it throws if password is incorrect
-											dummy.Close();
-											unlocked = true;
-											pass = passwords[i];
-											break; // breaking through try, perturbing
-										}
-										catch
-										{
-
-										}
-									}
-									if (!unlocked)
-									{
-										// TODO: password dialog
-									}
-								}
-								else
-									vl("No password");
-								if (unlocked)
-#endif
-								{
-#if !USE_SZL
-									file.ExtractExistingFile = ExtractExistingFileAction.OverwriteSilently;
-#endif
-									// should replace this all with a central class routing to these functions
-									foreach (ZipEntry data in file)
-									{
-#if USE_SZL
-										file.GetInputStream(data);
-#endif
-										try
-										{
-#if !USE_SZL
-											string f = data.FileName.ToLower();
-											data.ExtractExistingFile = ExtractExistingFileAction.OverwriteSilently;
-#else
-											string f = Path.GetFileName(data.Name).ToLower();
-											Stream s = file.GetInputStream(data);
-#endif
-											string foundtext = string.Format(T[195], f);
-											if (f.EndsWith(".pak") ||
-												f.EndsWith(".pak.xen") ||
-												f.EndsWith(".pak.ps3") ||
-												f.EndsWith(chartext) ||
-												f.EndsWith(midext) ||
-												f.EndsWith(".sng"))
-											{
-												killgame();
-												vl(foundtext, FSPcolor);
-#if !USE_SZL
-												data.ExtractWithPassword(tmpf, pass);
-#else
-												Stream ff = File.Open(tmpf + f, FileMode.Create); // ugh
-												s.CopyTo(ff);
-												ff.Dispose();
-#endif
-												multichartcheck.Add(f);
-												selectedtorun = tmpf + f;
-											}
-											if (f.EndsWith(".fsb") ||
-												f.EndsWith(".fsb.xen") ||
-												f.EndsWith(".fsb.ps3") ||
-												f.EndsWith(".dat") ||
-												f.EndsWith(".dat.xen") ||
-												f.EndsWith(".dat.ps3"))
-											{
-												killgame();
-												vl(foundtext, FSPcolor);
-#if !USE_SZL
-												data.ExtractWithPassword(tmpf, pass);
-#else
-												Stream ff = File.Open(tmpf + f, FileMode.Create); // ugh
-												s.CopyTo(ff);
-												ff.Dispose();
-#endif
-											}
-											if (f == "song.ini" ||
-												f == "boss.ini" ||
-												f == "background.bik")
-											{
-												vl(foundtext, FSPcolor);
-#if !USE_SZL
-												data.ExtractWithPassword(tmpf, pass);
-#else
-												Stream ff = File.Open(tmpf + f, FileMode.Create); // ugh
-												s.CopyTo(ff);
-												ff.Dispose();
-#endif
-											}
-											if (f.EndsWith(".ogg") ||
-												f.EndsWith(".mp3") ||
-												f.EndsWith(".wav") ||
-												f.EndsWith(".opus"))
-											// TODO: filter to files that would
-											// actually be used by the chart
-											{
-												vl(string.Format(T[195], "audio"), FSPcolor);
-#if !USE_SZL
-												data.ExtractWithPassword(tmpf, pass);
-#else
-												Stream ff = File.Open(tmpf + f, FileMode.Create); // ugh
-												s.CopyTo(ff);
-												ff.Dispose();
-#endif
-											}
-#if USE_SZL
-											s.Dispose();
-#endif
-										}
-										catch (Exception e)
-										{
-											vl(T[83] + data.
-#if USE_SZL
-											Name
-#else
-											FileName
-#endif
-											+ '\n' + e, ConsoleColor.Yellow);
-											//vl("Error extracting a file: " + data.FileName + '\n' + e, ConsoleColor.Yellow);
-										}
-									}
-								}
-#if USE_SZL
-								file.Close();
-#endif
-							}
-							else
-							// extract using 7-zip or WinRAR if installed
-							{
-								//vl("OH NO, THE SEVENS AND THE ROARS!", FSPcolor); // lol
-								bool got7Z = false, gotWRAR = false;
-								vl(T[84], FSPcolor);
-								//vl("Looking for command line accessible 7Zip.", FSPcolor);
-								string p = where("7z.exe"); // do i have to specify .exe
-								got7Z = p != "";
-								// todo?: check associated program for 7z/rar??
-								// but then that will lead to getting the EXE for the GUI
-								// of the program, if not the CLI unless it's a specific
-								// program where the CLI is the main EXE
-								string rarpath = "";
-								if (!got7Z)
-								{
-									// or look in registry
-									vl(T[85], FSPcolor);
-									//vl("Looking for 7Zip in registry.", FSPcolor);
-									RegistryKey k;
-									// also check HKLM hive?
-									try
-									{
-										k = Registry.CurrentUser.OpenSubKey("SOFTWARE\\7-Zip");
-										if (k != null)
-										{
-											if ((p = (string)k.GetValue("Path")) == null)
-											{
-												if ((p = (string)k.GetValue("Path64")) != null)
-													got7Z = true;
-											}
-											else
-												got7Z = true;
-											if (got7Z)
-												p += "\\7z.exe";
-											if (!File.Exists(p) && got7Z)
-											{
-												vl(T[86], FSPcolor);
-												//vl("Wait WTF, THE PROGRAM ISN'T THERE!! HOW!", FSPcolor);
-												got7Z = false;
-											}
-											k.Close();
-										}
-										else
-											print(T[87]);
-										//print("Could not find 7-Zip path in registry. Is it installed?");
-									}
-									catch
-									{
-										got7Z = false;
-										vl(T[88]);
-										//vl("Somehow looking for 7-Zip failed. Is it installed?");
-									}
-								}
-								if (!got7Z)
-								// prioritize finding installation over 7za.exe because 7za does not support RARs
-								{
-									if (got7Z = (p = where("7za.exe")) != "" && ext == ".rar")
-									{
-										exit();
-										vl(T[218]);
-										MessageBox.Show(T[217], "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-										return 1;
-									}
-								}
-								if (got7Z)
-									vl("Found 7Zip", FSPcolor);
-								if (got7Z)
-								{
-									vl(T[89], FSPcolor);
-									vl(p);
-								}
-								else
-								{
-									vl(T[90], FSPcolor);
-									//vl("7Zip could not be found.", FSPcolor);
-									vl(T[91], FSPcolor);
-									//vl("Looking for command line accessible WinRAR or UnRar.exe", FSPcolor);
-									rarpath = where("UnRar.exe");
-									if (gotWRAR = rarpath != "")
-									{
-										/*if (!arg0.EndsWith(".rar"))
-										{
-											exit();
-											MessageBox.Show(T[126], "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-											return 1;
-										}*/
-										vl(T[92], FSPcolor);
-										//vl("Found UnRAR. Using that...", FSPcolor);
-									}
-									else
-										vl(T[93], FSPcolor);
-									//vl("UnRAR could not be found.", FSPcolor);
-								}
-								string xf, xa;
-
-								if (got7Z)
-								{
-									xf = p;
-									xa = "x " + arg0.Quotes() + " -aoa -o" + tmpf.Quotes();
-								}
-								else if (gotWRAR)
-								{
-									xf = rarpath;
-									xa = "x -o+ " + Path.GetFullPath(arg0).Quotes() + " " + tmpf.Quotes();
-								}
-								else
-								{
-									exit();
-									vl(T[94], FSPcolor);
-									//vl("Unsupported archive type", FSPcolor);
-									MessageBox.Show(T[126], "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-									return 1;
-								}
-								int currentPassword = -1;
-								int passwordsToTest = 4;
-								Process x = cmd(xf, xa + " -p" + (gotWRAR ? "-" : ""));
-								//if (got7Z || gotWRAR)
-								{
-									vl("Executing " + x.StartInfo.FileName.Quotes() + " " + x.StartInfo.Arguments, FSPcolor);
-									vl("log:");
-									retryPass7Z:
-									x.Start();
-									if (vb || wl)
-									{
-										x.BeginErrorReadLine();
-										x.BeginOutputReadLine();
-									}
-									x.WaitForExit();
-									if (vb || wl)
-									{
-										x.CancelErrorRead();
-										x.CancelOutputRead();
-									}
-									vl("Exit code: " + x.ExitCode, FSPcolor);
-									if ((x.ExitCode == 2 && got7Z) || (x.ExitCode == 11 && gotWRAR))
-									{
-										if (currentPassword == -1)
-											vl("Possibly password protected, retrying");
-										if (++currentPassword < passwordsToTest)
-										{
-											string pass = passwords[currentPassword];
-											x.StartInfo.Arguments = xa + " -p" + pass;
-											print("Testing "+pass);
-											goto retryPass7Z;
-										}
-									}
-									// TODO: password dialog
-									if (x.ExitCode != 0)
-									{
-										exit();
-										MessageBox.Show(T[127], "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-										return 1;
-									}
-									foreach (string ff in Directory.GetFiles(tmpf, "*.*", SearchOption.AllDirectories))
-									{
-										string f = ff.ToLower();
-										string foundtext = string.Format(T[195], f);
-										if (f.EndsWith(".pak") ||
-											f.EndsWith(".pak.xen") ||
-											f.EndsWith(".pak.ps3") ||
-											f.EndsWith(chartext) ||
-											f.EndsWith(midext) ||
-											f.EndsWith(".sng"))
-										{
-											vl(foundtext, FSPcolor);
-											killgame();
-											multichartcheck.Add(f);
-											selectedtorun = f;
-										}
-										if (f.EndsWith(".fsb") ||
-											f.EndsWith(".fsb.xen") ||
-											f.EndsWith(".fsb.ps3") ||
-											f.EndsWith(".dat") ||
-											f.EndsWith(".dat.xen") ||
-											f.EndsWith(".dat.ps3"))
-										{
-											vl(foundtext, FSPcolor);
-											killgame();
-										}
-										if (f == "song.ini" ||
-											f == "boss.ini" ||
-											f == "background.bik")
-										{
-											vl(foundtext, FSPcolor);
-										}
-										if (f.EndsWith(".ogg") ||
-											f.EndsWith(".mp3") ||
-											f.EndsWith(".wav") ||
-											f.EndsWith(".opus"))
-										{
-											vl(string.Format(T[195], "audio"), FSPcolor);
-										}
-									}
-								}
-							}
-						}
-					}
-					if (caching && !fspcache)
-					{
-						print(T[95], cacheColor);
-						//print("Writing path to cache...", cacheColor);
-						iniw("ZIP" + fsphashStr, "Path", tmpf, cachf);
-					}
-					if (multichartcheck.Count == 0)
-					{
-						exit();
-						//vl("There's nothing in here!", ConsoleColor.Red);
-						// ♫ There's nothing for me here ♫
-						MessageBox.Show("No chart found in this archive file.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-						return 1;
-					}
-					bool cancel = false;
-					if (multichartcheck.Count > 1)
-					{
-						fspmultichart askchoose = new fspmultichart(multichartcheck.ToArray());
-						askchoose.ShowDialog();
-						if (File.Exists(askchoose.chosen) && askchoose.DialogResult == DialogResult.OK)
-						{
-							selectedtorun = askchoose.chosen;
-							//compiled = !Path.GetFileName(askchoose.chosen).EndsWith(".chart") &&
-							//			!Path.GetFileName(askchoose.chosen).EndsWith(".mid");
-						}
-						cancel = askchoose.DialogResult == DialogResult.Cancel;
-					}
-					if (!cancel)
-#if false
-						if (compiled)
-						{
-							unkillgame();
-							Console.ResetColor();
-							//print("Speeding up.");
-							vl(T[74]);
-							Process gh3 = new Process();
-							gh3.StartInfo.WorkingDirectory = folder;
-							gh3.StartInfo.FileName = GH3EXEPath;
-							// dont do this lol
-							if (cfg("Player", "MaxNotesAuto", "0") == "1")
-								cfgW("Player", "MaxNotes", 0x100000.ToString());
-							print(T[75]);
-							gh3.Start();
-							cfgW("Temp", fl, 1);
-						}
-						else
-#endif
-					{
-						return sub(selectedtorun);
-						//die();
-					}
-				}
-#endregion
 #region PRECOMPILED PAK
 				else if ((ext == (".pak") ||
 					arg0.ToLower().EndsWith(".pak.xen") ||
@@ -4531,9 +3901,792 @@ public static partial class Launcher
 						}
 					}
 				}
+#endregion
+#region FSP EXTRACT
 				else
+				//if ((ext == ".fsp" || ext == ".zip" || ext == ".7z" || ext == ".rar")
+				//	|| ext == ".sng" || ext == ".sgh" || ext == ".tgh")
 				{
-					MessageBox.Show(T[210], "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					// nearly whole rewrite
+					// couldn't read my own code i wrote like 4-5 and 2 years ago, commented out below this
+					IExtractor zip = null;
+					try
+					{
+						vl("Zip check");
+						zip = new ZipExt(arg0);
+					} catch (Exception pe) { // this is about to get ugly, literally
+						if (!pe.Message.Contains("password")) {
+							vl("-- zip failed");
+							vl("Sng check");
+							try {
+								zip = new SngExt(arg0);
+							} catch (Exception ee) {
+								vl("-- sng failed");
+								// "RB3CON WHEN?????" afraid of the impending bloat and de-mogg-ing work
+								vl("7z test");
+								//try {
+									//vl("OH NO, THE SEVENS AND THE ROARS!", FSPcolor); // lol
+									bool got7Z = false, gotWRAR = false;
+									vl(T[84], FSPcolor);
+									//vl("Looking for command line accessible 7Zip.", FSPcolor);
+									string p = where("7z.exe"); // do i have to specify .exe
+									got7Z = p != "";
+									// todo?: check associated program for 7z/rar??
+									// but then that will lead to getting the EXE for the GUI
+									// of the program, if not the CLI unless it's a specific
+									// program where the CLI is the main EXE
+									string rarpath = "";
+									if (!got7Z)
+									{
+										// or look in registry
+										vl(T[85], FSPcolor);
+										//vl("Looking for 7Zip in registry.", FSPcolor);
+										RegistryKey k;
+										// also check HKLM hive?
+										try
+										{
+											k = Registry.CurrentUser.OpenSubKey("SOFTWARE\\7-Zip");
+											if (k != null)
+											{
+												if ((p = (string)k.GetValue("Path")) == null)
+												{
+													if ((p = (string)k.GetValue("Path64")) != null)
+														got7Z = true;
+												}
+												else
+													got7Z = true;
+												if (got7Z)
+													p += "\\7z.exe";
+												if (!File.Exists(p) && got7Z)
+												{
+													vl(T[86], FSPcolor);
+													//vl("Wait WTF, THE PROGRAM ISN'T THERE!! HOW!", FSPcolor);
+													got7Z = false;
+												}
+												k.Close();
+											}
+											else
+												print(T[87]);
+											//print("Could not find 7-Zip path in registry. Is it installed?");
+										}
+										catch
+										{
+											got7Z = false;
+											vl(T[88]);
+											//vl("Somehow looking for 7-Zip failed. Is it installed?");
+										}
+									}
+									if (!got7Z)
+									// prioritize finding installation over 7za.exe/7zr.exe because those versions does not support RARs
+									{
+										foreach (char pfx in "ar")
+											if (got7Z = (p = where("7z"+pfx)) != "" && ext == ".rar")
+											{
+												exit();
+												vl(T[218]);
+												MessageBox.Show(T[217], "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+												return 1;
+											}
+									}
+									if (got7Z)
+										vl("Found 7Zip", FSPcolor);
+									if (got7Z)
+									{
+										vl(T[89], FSPcolor); 
+										vl(p);
+									}
+									else
+									{
+										vl(T[90], FSPcolor);
+										//vl("7Zip could not be found.", FSPcolor);
+										vl(T[91], FSPcolor);
+										//vl("Looking for command line accessible WinRAR or UnRar.exe", FSPcolor);
+										if (gotWRAR = (rarpath = where("UnRar")) != "")
+										{
+											/*if (!arg0.EndsWith(".rar"))
+											{
+												exit();
+												MessageBox.Show(T[126], "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+												return 1;
+											}*/
+											vl(T[92], FSPcolor);
+											//vl("Found UnRAR. Using that...", FSPcolor);
+										}
+										else
+											vl(T[93], FSPcolor);
+											//vl("UnRAR could not be found.", FSPcolor);
+									}
+									string xf;
+									string[] xa, ta, pa;
+									if (got7Z)
+									{
+										xf = p;
+										xa = ExtExt.z7_xA;
+										ta = ExtExt.z7_tA;
+										pa = ExtExt.z7_pA;
+									}
+									else if (gotWRAR)
+									{
+										xf = rarpath;
+										xa = ExtExt.ur_xA;
+										ta = ExtExt.ur_tA;
+										pa = ExtExt.ur_pA;
+									}
+									else
+									{
+										//exit();
+										//vl(T[94], FSPcolor);
+										////vl("Unsupported archive type", FSPcolor);
+										//MessageBox.Show(T[126], "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+										//return 1;
+										xf = @"c:\windows\system32\tar.exe";
+										xa = ExtExt.bt_xA;
+										ta = ExtExt.bt_tA;
+										pa = ExtExt.bt_pA;
+									}
+									
+									zip = new ExtExt(arg0, xf, ta, xa, pa);
+								//} catch (Exception eee) {
+								//
+								//}
+							}
+						}
+					}
+
+
+					// passwords for GHTCP and GHPCED songs
+					// idgaf lol
+					// 0: SGH
+					// 1: TGH
+					// 2: GHC chart zip
+					// 3: GHT, for built in tracks, contains OGGs
+					// 4: GHP, ???? // DANNY JOHNSON CONFIRMED!!1//1?/!1?!1!//!/??!!/!?!!!1111
+					// (non-zip)
+					// 5: GHX
+					// 6: GHZ
+					Stack<string> pw = new Stack<string>(T[208].Split(';')); // stupid
+					pw.Push(null);
+					bool manualpass = false;
+					retryPassword:
+					try
+					{
+						string lastpass = pw.Pop();
+						if (lastpass != null) // HAHAHAHAHAHAHAHAHAHAHAHAHA
+							vl("Trying password " + lastpass);
+						zip.Password = lastpass;
+					}
+					catch (Exception pe) when (
+#if !USE_SZL
+						pe is BadPasswordException
+#else
+						pe.Message.ToLower().Contains("password")
+#endif
+						|| zip is ExtExt) {
+						{
+							if (pw.Count < 1)
+							{
+								Console.WriteLine(pe);
+								if (manualpass)
+									if (MessageBox.Show("Invalid password", "Error", MessageBoxButtons.RetryCancel, MessageBoxIcon.Error) == DialogResult.Cancel)
+										goto giveup;
+								manualpass = true; // why
+								var form = new unkpass();
+								switch (form.ShowDialog())
+								{
+									case DialogResult.OK:
+										pw.Push(form.inp);
+										goto retryPassword;
+									default:
+										break;
+								}
+								giveup:
+								return 1;
+							}
+							else goto retryPassword;
+						}
+					} catch (Exception why) {
+						exit();
+						print(why);
+						MessageBox.Show("Something went wrong opening the file:\n"+arg0, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+					}
+					
+					// TODO: DON'T KEEP EXTRACTED FILES
+					// 7kb
+					pt(2);
+					//log.WriteLine("\n######### FSP EXTRACT PHASE #########\n");
+					print(T[78], cacheColor);
+					//print("Detected song package.", cacheColor);
+					ulong fsphash = WZK64.Create(File.ReadAllBytes(arg0));
+					//string fsphashStrNew = cacheid(fsphash); // deprecation vomit i cant stomach right now, now applaude my joke // programming as satire, exploitable market, totally
+					string fsphashStr = fsphash.ToString("X16");
+					string tmpf = cf + fsphashStr + '\\', selectedtorun = "";
+					bool fspcache = false;
+					if (caching)
+					{
+						print(T[21], cacheColor);
+						if (Array.IndexOf(sn(cachf), "ZIP" + fsphashStr) != -1 && Directory.Exists(tmpf))
+						{
+							vl(T[79], cacheColor);
+							fspcache = true;
+						}
+					}
+					//bool compiled = false;
+					if (!caching)
+					{
+						tmpf = Path.GetTempPath() + "Z.FGH3.TMP\\";
+						if (Directory.Exists(tmpf))
+						// WHY ARE YOU PUTTING DESKTOP.INI IN YOUR CHART FOLDERS
+						// *coming from someone who has hidden files shown
+						// when it's not a default option on windows
+						// unless you're adding the folder itself to the zip, that shouldn't happen if you're selecting the individual files
+						//Directory.Delete(tmpf, true);
+						{
+							vl("Deleting old FSP temp folder");
+							foreach (string f in Directory.GetFiles(tmpf, "*.*", SearchOption.TopDirectoryOnly))
+							{
+								try
+								{
+									File.Delete(f);
+								}
+								catch
+								{
+
+								}
+							}
+						}
+						else
+							Directory.CreateDirectory(tmpf);
+					}
+					if (!fspcache && caching)
+						print(T[80], cacheColor);
+					else
+					{
+						if (fspcache && Directory.Exists(tmpf) && caching)
+							print(T[81], cacheColor);
+						else if (!Directory.Exists(tmpf))
+							print(T[82], cacheColor);
+					}
+					List<string> multichartcheck = new List<string>();
+					Regex
+						chartpattern =
+							new Regex(@"^(.*)\.(pak(\.(xen|ps3))?|chart|mid|sng)$", RegexOptions.IgnoreCase | RegexOptions.Multiline);
+						//fsbpattern = new Regex(@"^(.*)\.((fsb|dat)(\.(xen|ps3))?)$", RegexOptions.IgnoreCase | RegexOptions.Multiline),
+						//miscfiles = new Regex(@"^((song|boss)\.ini|background\.bik)$", RegexOptions.IgnoreCase | RegexOptions.Multiline);
+					foreach (string f in zip.List())
+					{
+						string foundtext = "Found "+f;
+						if (chartpattern.IsMatch(f)) {
+							vl(foundtext, FSPcolor);
+							killgame();
+							multichartcheck.Add(f);
+							selectedtorun = f;
+						}
+					}
+
+
+					if (caching && !fspcache)
+					{
+						print(T[95], cacheColor);
+						//print("Writing path to cache...", cacheColor);
+						iniw("ZIP" + fsphashStr, "Path", tmpf, cachf);
+					}
+					if (multichartcheck.Count == 0)
+					{
+						exit();
+						//vl("There's nothing in here!", ConsoleColor.Red);
+						// ♫ There's nothing for me here ♫
+						MessageBox.Show("No chart found in this archive file.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+						return 1;
+					}
+					//bool cancel = false;
+					if (multichartcheck.Count > 1)
+					{
+						fspmultichart askchoose = new fspmultichart(multichartcheck.ToArray());
+						askchoose.ShowDialog();
+						if (File.Exists(Path.Combine(tmpf, askchoose.chosen)))
+							MessageBox.Show("Error finding file "+askchoose.chosen+"\nCheck the temp folder: "+tmpf);
+						if (askchoose.DialogResult == DialogResult.Cancel)
+							return 1;
+						selectedtorun = askchoose.chosen;
+						//compiled = !Path.GetFileName(askchoose.chosen).EndsWith(".chart") &&
+						//			!Path.GetFileName(askchoose.chosen).EndsWith(".mid");
+					}
+					if (!Directory.Exists(tmpf))
+						Directory.CreateDirectory(tmpf);
+					if (!fspcache)
+					{
+						zip.Extract(tmpf, selectedtorun);
+						foreach (string f in zip.List("*.ini;*.mp3;*.ogg;*.opus;*.wav;background.bik;*.fsb;*.fsb.xen;*.fsb.ps3"))
+						// tar exits early from error attempting to extract files that don't exist or where a pattern doesn't match
+						{
+							vl(f);
+							zip.Extract(tmpf, f);
+						}
+						if (zip is SngExt)
+							using (FileStream ini = File.OpenWrite(Path.Combine(tmpf, "song.ini")))
+								((SngExt)zip).GenerateINI(ini);
+					}
+					return sub(Path.Combine(tmpf, selectedtorun));
+					
+
+
+					/*if (fspcache && Directory.Exists(tmpf) && caching)
+					{
+						vl("Is cached FSP");
+						// freaking copy and paste
+						foreach (string ff in Directory.GetFiles(tmpf, "*.*", SearchOption.AllDirectories))
+						{
+							string f = ff.ToLower();
+							string foundtext = string.Format(T[195], f);
+							if (f.EndsWith(".pak") || // use regex instead
+								f.EndsWith(".pak.xen") ||
+								f.EndsWith(".pak.ps3") ||
+								f.EndsWith(chartext) ||
+								f.EndsWith(midext) ||
+								f.EndsWith(".sng")) {
+								vl(foundtext, FSPcolor);
+								killgame();
+								multichartcheck.Add(f);
+								selectedtorun = f;
+							}
+							if (f.EndsWith(".fsb") ||
+								f.EndsWith(".fsb.xen") ||
+								f.EndsWith(".fsb.ps3") ||
+								f.EndsWith(".dat") ||
+								f.EndsWith(".dat.xen") ||
+								f.EndsWith(".dat.ps3")) {
+								vl(foundtext, FSPcolor);
+								killgame();
+							}
+							if (f == "song.ini" ||
+								f == "boss.ini" ||
+								f == "background.bik") {
+								vl(foundtext, FSPcolor);
+							}
+							if (f.EndsWith(".ogg") ||
+								f.EndsWith(".mp3") ||
+								f.EndsWith(".wav") ||
+								f.EndsWith(".opus")) {
+								vl(string.Format(T[195], "audio"), FSPcolor);
+							}
+						}
+					} else {
+						if (!Directory.Exists(tmpf))
+							Directory.CreateDirectory(tmpf);
+						if (ext == ".sng") {
+							vl("Is SNG");
+							Sng test = Sng.Load(arg0);
+							Stream sini = File.OpenWrite(tmpf + "\\song.ini");
+							StreamWriter tw = new StreamWriter(sini);
+							tw.WriteLine("[song]");
+							foreach (string key in test.m.Keys)
+							{
+								tw.WriteLine(key + '=' + test.m[key]);
+							}
+							//sini.Close();
+							tw.Dispose();
+							foreach (Sng.File ff in test.fl)
+							{
+								string f = ff.n.ToLower();
+								string foundtext = string.Format(T[195], f);
+								if (f.EndsWith(chartext) ||
+									f.EndsWith(midext))
+								{
+									vl(foundtext, FSPcolor);
+									killgame();
+									multichartcheck.Add(f);
+									selectedtorun = tmpf + f;
+									File.WriteAllBytes(tmpf + ff.n, ff.d);
+								}
+								if (//f == "song.ini" || // haven't found, and it's stored in meta
+									//f == "background.bik" ||
+									f == "boss.ini")
+								{
+									vl(foundtext, FSPcolor);
+									File.WriteAllBytes(tmpf + ff.n, ff.d);
+								}
+								if (f.EndsWith(".ogg") ||
+									f.EndsWith(".mp3") ||
+									f.EndsWith(".wav") ||
+									f.EndsWith(".opus"))
+								{
+									vl(string.Format(T[195], "audio"), FSPcolor);
+									File.WriteAllBytes(tmpf + ff.n, ff.d);
+								}
+							}
+						}
+						else
+						{
+							if (!Directory.Exists(tmpf))
+								Directory.CreateDirectory(tmpf);
+							vl("Extension: " + ext);
+							string[] passwords = T[208].Split(';');
+							if ((ext == ".zip" || ext == ".fsp" || // :(
+								ext == ".sgh" || ext == ".tgh"))
+							{
+								vl("Is ZIP");
+#if !USE_SZL
+								vl("Using DotNetZip");
+#else
+								vl("Using SharpZipLib");
+#endif
+								bool unlocked = false;
+#if !USE_SZL
+								string pass = "";
+								if (!ZipFile.CheckZipPassword(arg0, ""))
+								{
+									for (int i = 0; i < 4; i++)
+									{
+										if (ZipFile.CheckZipPassword(arg0, passwords[i]))
+										{
+											pass = passwords[i];
+											vl("Unlocked ZIP with "+pass);
+											break;
+										}
+									}
+								}
+								using (ZipFile file = ZipFile.Read(arg0))
+#else
+								string pass = null;
+								//if (file.Count < 1)
+								//	goto zeroCount;
+								bool locked = !(unlocked = !file[0].IsCrypted);
+								if (locked)
+								{
+									vl("Password protected, testing GHTCP passwords");
+									for (int i = 0; i < 4; i++)
+									{
+										try
+										{
+											file.Password = passwords[i];
+											Stream dummy = file.GetInputStream(0);
+											// guessing index zero is the first file available :/
+											// and that it throws if password is incorrect
+											dummy.Close();
+											unlocked = true;
+											pass = passwords[i];
+											break; // breaking through try, perturbing
+										}
+										catch
+										{
+
+										}
+									}
+									if (!unlocked)
+									{
+										// TODO: password dialog
+									}
+								}
+								else
+									vl("No password");
+								if (unlocked)
+#endif
+								{
+#if !USE_SZL
+									file.ExtractExistingFile = ExtractExistingFileAction.OverwriteSilently;
+#endif
+									// should replace this all with a central class routing to these functions
+									foreach (ZipEntry data in file)
+									{
+#if USE_SZL
+										file.GetInputStream(data);
+#endif
+										try
+										{
+#if !USE_SZL
+											string f = data.FileName.ToLower();
+											data.ExtractExistingFile = ExtractExistingFileAction.OverwriteSilently;
+#else
+											string f = Path.GetFileName(data.Name).ToLower();
+											Stream s = file.GetInputStream(data);
+#endif
+											string foundtext = string.Format(T[195], f);
+											if (f.EndsWith(".pak") ||
+												f.EndsWith(".pak.xen") ||
+												f.EndsWith(".pak.ps3") ||
+												f.EndsWith(chartext) ||
+												f.EndsWith(midext) ||
+												f.EndsWith(".sng"))
+											{
+												killgame();
+												vl(foundtext, FSPcolor);
+#if !USE_SZL
+												data.ExtractWithPassword(tmpf, pass);
+#else
+												Stream ff = File.Open(tmpf + f, FileMode.Create); // ugh
+												s.CopyTo(ff);
+												ff.Dispose();
+#endif
+												multichartcheck.Add(f);
+												selectedtorun = tmpf + f;
+											}
+											if (f.EndsWith(".fsb") ||
+												f.EndsWith(".fsb.xen") ||
+												f.EndsWith(".fsb.ps3") ||
+												f.EndsWith(".dat") ||
+												f.EndsWith(".dat.xen") ||
+												f.EndsWith(".dat.ps3"))
+											{
+												killgame();
+												vl(foundtext, FSPcolor);
+#if !USE_SZL
+												data.ExtractWithPassword(tmpf, pass);
+#else
+												Stream ff = File.Open(tmpf + f, FileMode.Create); // ugh
+												s.CopyTo(ff);
+												ff.Dispose();
+#endif
+											}
+											if (f == "song.ini" ||
+												f == "boss.ini" ||
+												f == "background.bik")
+											{
+												vl(foundtext, FSPcolor);
+#if !USE_SZL
+												data.ExtractWithPassword(tmpf, pass);
+#else
+												Stream ff = File.Open(tmpf + f, FileMode.Create); // ugh
+												s.CopyTo(ff);
+												ff.Dispose();
+#endif
+											}
+											if (f.EndsWith(".ogg") ||
+												f.EndsWith(".mp3") ||
+												f.EndsWith(".wav") ||
+												f.EndsWith(".opus"))
+											// TODO: filter to files that would
+											// actually be used by the chart
+											{
+												vl(string.Format(T[195], "audio"), FSPcolor);
+#if !USE_SZL
+												data.ExtractWithPassword(tmpf, pass);
+#else
+												Stream ff = File.Open(tmpf + f, FileMode.Create); // ugh
+												s.CopyTo(ff);
+												ff.Dispose();
+#endif
+											}
+#if USE_SZL
+											s.Dispose();
+#endif
+										}
+										catch (Exception e)
+										{
+											vl(T[83] + data.
+#if USE_SZL
+											Name
+#else
+											FileName
+#endif
+											+ '\n' + e, ConsoleColor.Yellow);
+											//vl("Error extracting a file: " + data.FileName + '\n' + e, ConsoleColor.Yellow);
+										}
+									}
+								}
+#if USE_SZL
+								file.Close();
+#endif
+							}
+							else
+							// extract using 7-zip or WinRAR if installed
+							{
+								//vl("OH NO, THE SEVENS AND THE ROARS!", FSPcolor); // lol
+								bool got7Z = false, gotWRAR = false;
+								vl(T[84], FSPcolor);
+								//vl("Looking for command line accessible 7Zip.", FSPcolor);
+								string p = where("7z.exe"); // do i have to specify .exe
+								got7Z = p != "";
+								// todo?: check associated program for 7z/rar??
+								// but then that will lead to getting the EXE for the GUI
+								// of the program, if not the CLI unless it's a specific
+								// program where the CLI is the main EXE
+								string rarpath = "";
+								if (!got7Z)
+								{
+									// or look in registry
+									vl(T[85], FSPcolor);
+									//vl("Looking for 7Zip in registry.", FSPcolor);
+									RegistryKey k;
+									// also check HKLM hive?
+									try
+									{
+										k = Registry.CurrentUser.OpenSubKey("SOFTWARE\\7-Zip");
+										if (k != null)
+										{
+											if ((p = (string)k.GetValue("Path")) == null)
+											{
+												if ((p = (string)k.GetValue("Path64")) != null)
+													got7Z = true;
+											}
+											else
+												got7Z = true;
+											if (got7Z)
+												p += "\\7z.exe";
+											if (!File.Exists(p) && got7Z)
+											{
+												vl(T[86], FSPcolor);
+												//vl("Wait WTF, THE PROGRAM ISN'T THERE!! HOW!", FSPcolor);
+												got7Z = false;
+											}
+											k.Close();
+										}
+										else
+											print(T[87]);
+										//print("Could not find 7-Zip path in registry. Is it installed?");
+									}
+									catch
+									{
+										got7Z = false;
+										vl(T[88]);
+										//vl("Somehow looking for 7-Zip failed. Is it installed?");
+									}
+								}
+								if (!got7Z)
+								// prioritize finding installation over 7za.exe because 7za does not support RARs
+								{
+									if (got7Z = (p = where("7za.exe")) != "" && ext == ".rar")
+									{
+										exit();
+										vl(T[218]);
+										MessageBox.Show(T[217], "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+										return 1;
+									}
+								}
+								if (got7Z)
+									vl("Found 7Zip", FSPcolor);
+								if (got7Z)
+								{
+									vl(T[89], FSPcolor);
+									vl(p);
+								}
+								else
+								{
+									vl(T[90], FSPcolor);
+									//vl("7Zip could not be found.", FSPcolor);
+									vl(T[91], FSPcolor);
+									//vl("Looking for command line accessible WinRAR or UnRar.exe", FSPcolor);
+									rarpath = where("UnRar.exe");
+									if (gotWRAR = rarpath != "")
+									{
+										/*if (!arg0.EndsWith(".rar"))
+										{
+											exit();
+											MessageBox.Show(T[126], "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+											return 1;
+										}*
+										vl(T[92], FSPcolor);
+										//vl("Found UnRAR. Using that...", FSPcolor);
+									}
+									else
+										vl(T[93], FSPcolor);
+									//vl("UnRAR could not be found.", FSPcolor);
+								}
+								string xf, xa;
+
+								if (got7Z)
+								{
+									xf = p;
+									xa = "x " + arg0.Quotes() + " -aoa -o" + tmpf.Quotes();
+								}
+								else if (gotWRAR)
+								{
+									xf = rarpath;
+									xa = "x -o+ " + Path.GetFullPath(arg0).Quotes() + " " + tmpf.Quotes();
+								}
+								else
+								{
+									exit();
+									vl(T[94], FSPcolor);
+									//vl("Unsupported archive type", FSPcolor);
+									MessageBox.Show(T[126], "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+									return 1;
+								}
+								int currentPassword = -1;
+								int passwordsToTest = 4;
+								Process x = cmd(xf, xa + " -p" + (gotWRAR ? "-" : ""));
+								//if (got7Z || gotWRAR)
+								{
+									vl("Executing " + x.StartInfo.FileName.Quotes() + " " + x.StartInfo.Arguments, FSPcolor);
+									vl("log:");
+									retryPass7Z:
+									x.Start();
+									if (vb || wl)
+									{
+										x.BeginErrorReadLine();
+										x.BeginOutputReadLine();
+									}
+									x.WaitForExit();
+									if (vb || wl)
+									{
+										x.CancelErrorRead();
+										x.CancelOutputRead();
+									}
+									vl("Exit code: " + x.ExitCode, FSPcolor);
+									if ((x.ExitCode == 2 && got7Z) || (x.ExitCode == 11 && gotWRAR))
+									{
+										if (currentPassword == -1)
+											vl("Possibly password protected, retrying");
+										if (++currentPassword < passwordsToTest)
+										{
+											string pass = passwords[currentPassword];
+											x.StartInfo.Arguments = xa + " -p" + pass;
+											print("Testing "+pass);
+											goto retryPass7Z;
+										}
+									}
+									// TODO: password dialog
+									if (x.ExitCode != 0)
+									{
+										exit();
+										MessageBox.Show(T[127], "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+										return 1;
+									}
+									foreach (string ff in Directory.GetFiles(tmpf, "*.*", SearchOption.AllDirectories))
+									{
+										string f = ff.ToLower();
+										string foundtext = string.Format(T[195], f);
+										if (f.EndsWith(".pak") ||
+											f.EndsWith(".pak.xen") ||
+											f.EndsWith(".pak.ps3") ||
+											f.EndsWith(chartext) ||
+											f.EndsWith(midext) ||
+											f.EndsWith(".sng"))
+										{
+											vl(foundtext, FSPcolor);
+											killgame();
+											multichartcheck.Add(f);
+											selectedtorun = f;
+										}
+										if (f.EndsWith(".fsb") ||
+											f.EndsWith(".fsb.xen") ||
+											f.EndsWith(".fsb.ps3") ||
+											f.EndsWith(".dat") ||
+											f.EndsWith(".dat.xen") ||
+											f.EndsWith(".dat.ps3"))
+										{
+											vl(foundtext, FSPcolor);
+											killgame();
+										}
+										if (f == "song.ini" ||
+											f == "boss.ini" ||
+											f == "background.bik")
+										{
+											vl(foundtext, FSPcolor);
+										}
+										if (f.EndsWith(".ogg") ||
+											f.EndsWith(".mp3") ||
+											f.EndsWith(".wav") ||
+											f.EndsWith(".opus"))
+										{
+											vl(string.Format(T[195], "audio"), FSPcolor);
+										}
+									}
+								}
+							}
+						}
+					}*/
+
+
 				}
 #endregion
 			}
@@ -4586,9 +4739,13 @@ public static partial class Launcher
 					ServicePointManager.ServerCertificateValidationCallback = delegate { return true; };
 					
 					var request = (HttpWebRequest)WebRequest.Create(
+#if true // __HATE__
 						T[197]
-						// QUERY ISN'T APPEARING IN _POST BUT IT'S STILL IN REQUEST_URI
-						// PARAMS HAVE TO BE PUT IN MULTIFORM, CRINGE
+#else
+						"http://localhost:80/fastgh3/diagno.php"
+#endif
+					// QUERY ISN'T APPEARING IN _POST BUT IT'S STILL IN REQUEST_URI
+					// PARAMS HAVE TO BE PUT IN MULTIFORM, CRINGE
 					);
 					string boundary = new string('-', 24) + DateTime.Now.Ticks.ToString("x");
 					request.ContentType = T[179] + boundary;
@@ -4676,7 +4833,7 @@ public static partial class Launcher
 			}
 #endif
 
-			if (newinstance)
+					if (newinstance)
 			{
 				print(T[98]);
 				Console.ReadKey();

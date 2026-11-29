@@ -26,6 +26,7 @@ echo Copying files...
 for %%I in (
 	MUSIC\TOOLS
 ) do copy DATA\%%I\*.* __FINAL\DATA\%%I\ /y
+echo off
 for %%I in (
 	HIGHWAYS\__change.bat
 	HIGHWAYS\_black.dds
@@ -41,14 +42,15 @@ for %%I in (
 	"..\THEMES\FastGH3 Themes.url"
 	..\THEMES\readme.txt
 	ZONES\default.pak.xen
-	ZONES\default.scn.xen
 	ZONES\load_disc.img.xen
 	ZONES\load_scr.img.xen
-	ZONES\global.pak.xen
-	ZONES\global.pab.xen
-	ZONES\global_sfx.pak.xen
 	ZONES\MaterialLibrary.bin.xen
 ) do copy DATA\%%I __FINAL\DATA\%%I /y
+for %%I in (
+	global.pab.xen
+	global.pak.xen
+	global_sfx.pak.xen
+) do copy "DATA\ZONES\!%%I" "__FINAL\DATA\ZONES\%%I" /y
 for %%I in (
 	core
 	FastGH3
@@ -57,10 +59,11 @@ for %%I in (
 	SongLimitFix
 	TapHopoChord
 ) do copy PLUGINS\%%I.dll __FINAL\PLUGINS\%%I.dll /y
+echo off
 copy SOURCE\Misc\user.pak.xen __FINAL\DATA\user.pak.xen /y
 pushd __FINAL
 echo Compressing... (for whatever reason)
-compact /c /f /s /a /i /exe:lzx *
+where compact >nul && compact /c /f /s /a /i /exe:lzx *
 popd
 popd
 

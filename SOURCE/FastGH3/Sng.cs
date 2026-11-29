@@ -16,21 +16,14 @@ public struct Sng
 		public string n;
 		public byte[] d;
 	}
-
-	//static string s(BinaryReader br)
-	//{
-	//	return new string(br.ReadChars((int)br.ReadUInt32()));
-	//}
-	public static Sng Load(string f) {
-		return Load(F.OpenRead(f));
-	}
+	public static string s(BinaryReader b) => new string(b.ReadChars((int)b.ReadUInt32()));
+	public static Sng Load(string f) => Load(F.OpenRead(f));
 	public static Sng Load(Stream f) {
-		Func<BinaryReader, string> s = b => new string(b.ReadChars((int)b.ReadUInt32())); // test declaration overhead, desperate to eliminate field names
 		BinaryReader br = new BinaryReader(f, System.Text.Encoding.UTF8);
 		Sng sng = new Sng();
 		string magic = new string(br.ReadChars(6));
 		if (magic != "SNGPKG")
-			throw new Exception(Launcher.T[202] + magic);
+			throw new InvalidDataException(Launcher.T[202] + magic);
 		sng.v = br.ReadUInt32();
 		sng.xm = br.ReadBytes(16); // because why
 		ulong metasize = br.ReadUInt64();
@@ -76,25 +69,4 @@ public struct Sng
 	// where the only things that should matter
 	// are: note tracks, simple text info, and audio
 	// and video if possible, but anything goes apparently (even chinese)
-
-	// stream cursor when using this
-	// should point to a data block
-	// starting on its byte length
-	/*static byte[] ReadSeg(Stream inp)
-	{
-		BinaryReader r = new BinaryReader(inp);
-		ulong len = r.ReadUInt64();
-		byte[] data = r.ReadBytes((int)len);
-		// can't even use ulong to read more than 2 billion bytes anyway
-		// ?????????????????????????????????????????????????????
-		// inb4 for (uint i = 0; i < l >> 32; i++)
-		// BUT THEN FILE NAME LENGTHS USE A BYTE
-		return data;
-	}
-	static void WriteSeg(Stream inp, byte[] data)
-	{
-		BinaryWriter w = new BinaryWriter(inp);
-		w.Write((ulong)data.Length);
-		w.Write(data);
-	}*/
 }

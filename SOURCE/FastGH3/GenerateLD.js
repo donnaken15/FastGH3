@@ -47,7 +47,7 @@ const reslist = {
 	defscn: {
 		binary: true,
 		source: "def.scn",
-		raw: true
+		raw: false
 	},
 	xmlDefault: {
 		ascii: true,
@@ -151,6 +151,16 @@ static partial class Launcher
 {
 	static Encoding A = Encoding.ASCII;
 	static Encoding U = Encoding.Unicode;
+	static byte[] B(string s)
+	{
+		var b = new byte[s.Length * 2];
+		for (var i = 0; i < s.Length; i++)
+		{
+			b[i * 2] = (byte)s[i];
+			b[i * 2 + 1] = (byte)(s[i] >> 8);
+		}
+		return b;
+	}
 `;
 for (var R in reslist) {
 	const res = reslist[R];
@@ -215,13 +225,9 @@ for (var R in reslist) {
 		.replace(/\u2027/g, '\\u2027') // wtf are these chars
 		.replace(/\u2028/g, '\\u2028')
 		.replace(/\u2029/g, '\\u2029')
-		//.replace(/\ude30/g, '\\ude30')
-		//.replace(/\udb68/g, '\\udb68')
-		//.replace(/\uddca/g, '\\uddca') // need a function for this
-		//.replace(/\udd27/g, '\\udd27') // if this entire range is like this
-		//.replace(/\udbeb/g, '\\udbeb') // doesnt correct the problem i had
-		//.replace(/\udb03/g, '\\udb03')
-		//.replace(/[\uaa00-\uffff]/g,(e) => '\\u'+e.charCodeAt(0).toString(16))
+		// Preserve every UCS-2 code unit. Writing a lone surrogate as UTF-8
+		// would replace it with U+FFFD before the generated C# is compiled.
+		.replace(/[\ud800-\udfff]/g, (e) => '\\u' + e.charCodeAt(0).toString(16).padStart(4, '0'))
 		.replace(/\u0000/g, '\\0')
 		.replace(//g,'\\u0085') // wtf is this, causes newline
 		;
@@ -239,7 +245,7 @@ for (var R in reslist) {
 		if (res.binary === true && res.raw === true)
 			output += "new byte[] {";
 		else if (!dontConvert)
-			output += "U.GetBytes(";
+			output += res.binary === true ? "B(" : "U.GetBytes(";
 		if (raw_string !== null)
 		{
 			if (!string_array)

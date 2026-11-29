@@ -116,13 +116,12 @@ class Test
 			GC.Collect();
 		}
 
-
-#if false
+#if true
 		string pass = null;
 		IExtractor test2;
 		retrypass:
 		try {
-			test2 = new ZipExt(files[true ? 0 : 7], pass);
+			test2 = new ZipExt(files[false ? 0 : 8], pass);
 		} catch (Exception e) {
 			Console.WriteLine(e);
 			if (pass != null)

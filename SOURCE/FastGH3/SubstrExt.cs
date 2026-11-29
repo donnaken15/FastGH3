@@ -79,12 +79,10 @@ static class SubstrExt
 	// wrote this entirely before compiling and winged it, gadang yoloswag 420 blaze it
 	// inb4 5 more errors
 	static string filt_flat = "(\"(?<q>[^\"]+)\"|(?<f>[^;]+))($|;)";
-	static Regex filt_whole = new Regex("^("+filt_flat+")+$", RegexOptions.Singleline | RegexOptions.Compiled);
-	static Regex filt_part = new Regex(filt_flat, RegexOptions.Singleline | RegexOptions.Compiled);
+	static Regex filt_whole = new Regex("^("+filt_flat+")+$", RegexOptions.Singleline | RegexOptions.IgnoreCase); // is `Compiled` actually effective here when constantly tested against, even when input is like 10-20 substrings
+	static Regex filt_part = new Regex(filt_flat, RegexOptions.Singleline);
 	static char[] inv_chars = Path.GetInvalidPathChars(); // assuming this includes double quote
-	public static bool testPath(string path) {
-		return !(string.IsNullOrWhiteSpace(path) || string.IsNullOrEmpty(path) || path.IndexOfAny(inv_chars) >= 0);
-	}
+	public static bool testPath(string path) => !(string.IsNullOrWhiteSpace(path) || string.IsNullOrEmpty(path) || path.IndexOfAny(inv_chars) >= 0);
 	public static string[] xf(string filt) {
 		if (!filt_whole.IsMatch(filt))
 			throw new Exception("Invalid filter list: "+filt);
@@ -116,18 +114,11 @@ static class SubstrExt
 			return new Regex(string.Join(".*", ps), RegexOptions.Singleline);
 		});
 	}
-	public static Regex[] xw(string filt) {
-		return xw(new string[] { filt });
-	}
-	public static Regex[] xm(string filt) {
-		return xw(xf(filt));
-	}
+	public static Regex[] xw(string filt) => xw(new string[] { filt });
+	public static Regex[] xm(string filt) => xw(xf(filt));
 	// example text: `*.txt;*.mp3;"why;this*.txt";"test test test"`
 	
-	public static string argify(string[] args)
-	{
-		return string.Join(" ", args.Map<string>(s => (s.Contains(" ") && !s.Quoted()) ? s.Quotes() : s)); // awful
-	}
+	public static string argify(string[] args) => string.Join(" ", args.Map<string>(s => (s.Contains(" ") && !s.Quoted()) ? s.Quotes() : s)); // awful
 
 #region UGH
 	public static T[] ReplaceWith<T>(this Array v, T replace, T with) {
@@ -146,31 +137,15 @@ static class SubstrExt
 		T[] n = new T[v.Length + i.Length - r];
 		w += 1 - r;
 		Array.Copy(v, n, w);
-		Array.Copy(i, 0, n, w, i.Length); // STUPID
-		//Array.Copy(i, 0, n, w, v.Length - w + (1 - r)); // STUPID
-		/***
-		Console.WriteLine("----------------");
-		foreach (T fn in n)
-			Console.WriteLine("<< {0} >>", fn);
-		Console.WriteLine("----------------");
-		/**/
+		Array.Copy(v, w + r, n, w + i.Length, v.Length - w - r); // claude-fed mdma
+		Array.Copy(i, 0, n, w, i.Length);
 		return n;
 	}
-	public static object[] Map(this object[] v, Func<object, object> tfunc) {
-		return v.Map<object>((e,i,a)=>tfunc(e));
-	}
-	public static object[] Map(this object[] v, Func<object, int, Array, object> tfunc) {
-		return v.Map<object>(tfunc);
-	}
-	public static ST[] Map<ST>(this ST[] v, Func<ST, ST> tfunc) {
-		return v.Map<ST,ST>((e,i,a) => tfunc(e));
-	}
-	public static ST[] Map<ST>(this ST[] v, Func<ST, int, Array, ST> tfunc) {
-		return v.Map<ST,ST>(tfunc);
-	}
-	public static T2[] Map<T1,T2>(this T1[] v, Func<T1, T2> tfunc) {
-		return v.Map<T1,T2>((e,i,a) => tfunc(e));
-	}
+	public static object[] Map(this object[] v, Func<object, object> tfunc) => v.Map<object>((e,i,a)=>tfunc(e));
+	public static object[] Map(this object[] v, Func<object, int, Array, object> tfunc) => v.Map<object>(tfunc);
+	public static ST[] Map<ST>(this ST[] v, Func<ST, ST> tfunc) => v.Map<ST,ST>((e,i,a) => tfunc(e));
+	public static ST[] Map<ST>(this ST[] v, Func<ST, int, Array, ST> tfunc) => v.Map<ST,ST>(tfunc);
+	public static T2[] Map<T1,T2>(this T1[] v, Func<T1, T2> tfunc) => v.Map<T1,T2>((e,i,a) => tfunc(e));
 	public static T2[] Map<T1,T2>(this T1[] v, Func<T1, int, Array, T2> tfunc) {
 		T2[] n = new T2[v.Length]; // for T1 --> T1 ((T2[])v.Clone());
 		for (var i = 0; i < v.Length; i++)

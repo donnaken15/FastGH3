@@ -70,7 +70,6 @@ Section
 	CreateShortCut "$3\$1.lnk" "$4" "" "$4" 0
 	CreateShortCut "$3\$1 Settings.lnk" "$4" "-settings" "$4" 0
 	CreateShortCut "$3\Shuffle.lnk" "$4" "-shuffle" "$4" 0
-	CreateShortCut "$3\Updater.lnk" "$0\Updater.exe" "" "$4" 0
 SectionEnd
 
 Var DIALOG

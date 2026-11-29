@@ -3,6 +3,8 @@
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Platform>AnyCPU</Platform>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>6</LangVersion>
     <ProjectGuid>{123C0E48-6F74-4CDC-8F5A-42E516B505EE}</ProjectGuid>
     <OutputType>Exe</OutputType>
     <AppDesignerFolder>P</AppDesignerFolder>
@@ -38,7 +40,6 @@
     <BootstrapperEnabled>true</BootstrapperEnabled>
     <ErrorReport>prompt</ErrorReport>
     <UseVSHostingProcess>false</UseVSHostingProcess>
-    <LangVersion>Default</LangVersion>
     <DebugSymbols>true</DebugSymbols>
     <DebugType>pdbonly</DebugType>
     <Optimize>True</Optimize>
@@ -48,19 +49,19 @@
     <BaseAddress>4194304</BaseAddress>
     <RegisterForComInterop>False</RegisterForComInterop>
     <GenerateSerializationAssemblies>Auto</GenerateSerializationAssemblies>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DefineConstants>PC_ONLY;NO_ZLIB;SHARPDEV</DefineConstants>
     <Optimize>true</Optimize>
     <NoWin32Manifest>true</NoWin32Manifest>
     <RunCodeAnalysis>False</RunCodeAnalysis>
     <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
     <BaseIntermediateOutputPath>obj\</BaseIntermediateOutputPath>
+    <Optimize>true</Optimize>
     <SourceAnalysisOverrideSettingsFile>C:\Users\Owner\AppData\Roaming\ICSharpCode/SharpDevelop4\Settings.SourceAnalysis</SourceAnalysisOverrideSettingsFile>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'SharpZipLib|AnyCPU'">
+  <PropertyGroup Condition="'$(Configuration)' == 'SharpZipLib'">
     <DefineConstants>PC_ONLY;NO_ZLIB;SHARPDEV;USE_SZL</DefineConstants>
-    <PlatformTarget>x86</PlatformTarget>
-    <LangVersion>6</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'DotNetZip'">
+    <DefineConstants>PC_ONLY;NO_ZLIB;SHARPDEV</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.CSharp" />
@@ -70,155 +71,155 @@
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.XML" />
   </ItemGroup>
-  <ItemGroup Condition="'$(Configuration)' == 'Release'">
-    <Compile Include="..\dependencies\dotnetzip\bzip2\BitWriter.cs">
+  <ItemGroup Condition="'$(Configuration)' == 'DotNetZip'">
+    <Compile Include="..\dependencies\DotNetZip\BZip2\BitWriter.cs">
       <Link>deps\Zip\DNZ\BZip2\BitWriter.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\bzip2\BZip2Compressor.cs">
+    <Compile Include="..\dependencies\DotNetZip\BZip2\BZip2Compressor.cs">
       <Link>deps\Zip\DNZ\BZip2\BZip2Compressor.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\bzip2\BZip2InputStream.cs">
+    <Compile Include="..\dependencies\DotNetZip\BZip2\BZip2InputStream.cs">
       <Link>deps\Zip\DNZ\BZip2\BZip2InputStream.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\bzip2\BZip2OutputStream.cs">
+    <Compile Include="..\dependencies\DotNetZip\BZip2\BZip2OutputStream.cs">
       <Link>deps\Zip\DNZ\BZip2\BZip2OutputStream.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\bzip2\ParallelBZip2OutputStream.cs">
+    <Compile Include="..\dependencies\DotNetZip\BZip2\ParallelBZip2OutputStream.cs">
       <Link>deps\Zip\DNZ\BZip2\ParallelBZip2OutputStream.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\bzip2\Rand.cs">
+    <Compile Include="..\dependencies\DotNetZip\BZip2\Rand.cs">
       <Link>deps\Zip\DNZ\BZip2\Rand.cs</Link>
     </Compile>
     <Compile Include="..\dependencies\DotNetZip\CommonSrc\CRC32.cs">
       <Link>deps\Zip\DNZ\CRC32.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ComHelper.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ComHelper.cs">
       <Link>deps\Zip\DNZ\Zip\ComHelper.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\EncryptionAlgorithm.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\EncryptionAlgorithm.cs">
       <Link>deps\Zip\DNZ\Zip\EncryptionAlgorithm.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\Events.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\Events.cs">
       <Link>deps\Zip\DNZ\Zip\Events.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\Exceptions.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\Exceptions.cs">
       <Link>deps\Zip\DNZ\Zip\Exceptions.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ExtractExistingFileAction.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ExtractExistingFileAction.cs">
       <Link>deps\Zip\DNZ\Zip\ExtractExistingFileAction.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\FileSelector.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\FileSelector.cs">
       <Link>deps\Zip\DNZ\Zip\FileSelector.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\OffsetStream.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\OffsetStream.cs">
       <Link>deps\Zip\DNZ\Zip\OffsetStream.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\Shared.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\Shared.cs">
       <Link>deps\Zip\DNZ\Zip\Shared.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\WinZipAes.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\WinZipAes.cs">
       <Link>deps\Zip\DNZ\Zip\WinZipAes.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipConstants.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipConstants.cs">
       <Link>deps\Zip\DNZ\Zip\ZipConstants.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipCrypto.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipCrypto.cs">
       <Link>deps\Zip\DNZ\Zip\ZipCrypto.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipDirEntry.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipDirEntry.cs">
       <Link>deps\Zip\DNZ\Zip\ZipDirEntry.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipEntry.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipEntry.cs">
       <Link>deps\Zip\DNZ\Zip\ZipEntry.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipEntry.Extract.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipEntry.Extract.cs">
       <Link>deps\Zip\DNZ\Zip\ZipEntry.Extract.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipEntry.Read.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipEntry.Read.cs">
       <Link>deps\Zip\DNZ\Zip\ZipEntry.Read.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipEntry.Write.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipEntry.Write.cs">
       <Link>deps\Zip\DNZ\Zip\ZipEntry.Write.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipEntrySource.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipEntrySource.cs">
       <Link>deps\Zip\DNZ\Zip\ZipEntrySource.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipErrorAction.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipErrorAction.cs">
       <Link>deps\Zip\DNZ\Zip\ZipErrorAction.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipFile.AddUpdate.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipFile.AddUpdate.cs">
       <Link>deps\Zip\DNZ\Zip\ZipFile.AddUpdate.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipFile.Check.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipFile.Check.cs">
       <Link>deps\Zip\DNZ\Zip\ZipFile.Check.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipFile.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipFile.cs">
       <Link>deps\Zip\DNZ\Zip\ZipFile.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipFile.Events.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipFile.Events.cs">
       <Link>deps\Zip\DNZ\Zip\ZipFile.Events.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipFile.Extract.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipFile.Extract.cs">
       <Link>deps\Zip\DNZ\Zip\ZipFile.Extract.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipFile.Read.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipFile.Read.cs">
       <Link>deps\Zip\DNZ\Zip\ZipFile.Read.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipFile.Save.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipFile.Save.cs">
       <Link>deps\Zip\DNZ\Zip\ZipFile.Save.cs</Link>
     </Compile>
-    <None Include="..\dependencies\dotnetzip\zip\ZipFile.SaveSelfExtractor.cs">
+    <None Include="..\dependencies\DotNetZip\Zip\ZipFile.SaveSelfExtractor.cs">
       <Link>deps\Zip\DNZ\Zip\ZipFile.SaveSelfExtractor.cs</Link>
     </None>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipFile.Selector.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipFile.Selector.cs">
       <Link>deps\Zip\DNZ\Zip\ZipFile.Selector.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipFile.x-IEnumerable.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipFile.x-IEnumerable.cs">
       <Link>deps\Zip\DNZ\Zip\ZipFile.x-IEnumerable.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipInputStream.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipInputStream.cs">
       <Link>deps\Zip\DNZ\Zip\ZipInputStream.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipOutputStream.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipOutputStream.cs">
       <Link>deps\Zip\DNZ\Zip\ZipOutputStream.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zip\ZipSegmentedStream.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zip\ZipSegmentedStream.cs">
       <Link>deps\Zip\DNZ\Zip\ZipSegmentedStream.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zlib\Deflate.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zlib\Deflate.cs">
       <Link>deps\Zip\DNZ\Zlib\Deflate.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zlib\DeflateStream.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zlib\DeflateStream.cs">
       <Link>deps\Zip\DNZ\Zlib\DeflateStream.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zlib\GZipStream.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zlib\GZipStream.cs">
       <Link>deps\Zip\DNZ\Zlib\GZipStream.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zlib\Inflate.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zlib\Inflate.cs">
       <Link>deps\Zip\DNZ\Zlib\Inflate.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zlib\InfTree.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zlib\InfTree.cs">
       <Link>deps\Zip\DNZ\Zlib\InfTree.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zlib\ParallelDeflateOutputStream.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zlib\ParallelDeflateOutputStream.cs">
       <Link>deps\Zip\DNZ\Zlib\ParallelDeflateOutputStream.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zlib\Tree.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zlib\Tree.cs">
       <Link>deps\Zip\DNZ\Zlib\Tree.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zlib\Zlib.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zlib\Zlib.cs">
       <Link>deps\Zip\DNZ\Zlib\Zlib.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zlib\ZlibBaseStream.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zlib\ZlibBaseStream.cs">
       <Link>deps\Zip\DNZ\Zlib\ZlibBaseStream.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zlib\ZlibCodec.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zlib\ZlibCodec.cs">
       <Link>deps\Zip\DNZ\Zlib\ZlibCodec.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zlib\ZlibConstants.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zlib\ZlibConstants.cs">
       <Link>deps\Zip\DNZ\Zlib\ZlibConstants.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\dotnetzip\zlib\ZlibStream.cs">
+    <Compile Include="..\dependencies\DotNetZip\Zlib\ZlibStream.cs">
       <Link>deps\Zip\DNZ\Zlib\ZlibStream.cs</Link>
     </Compile>
   </ItemGroup>

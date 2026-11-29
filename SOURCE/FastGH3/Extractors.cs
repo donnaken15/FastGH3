@@ -4,7 +4,7 @@ using Ionic.Zip;
 using Ionic.Zlib;
 #else
 using ICSharpCode.SharpZipLib.Zip;
-using ICSharpCode.SharpZipLib.GZip;
+//using ICSharpCode.SharpZipLib.GZip;
 #endif
 
 using System;
@@ -53,15 +53,17 @@ public class ExtExt : IExtractor
 	{
 		p.WaitForExit();
 		string stderr = p.StandardError.ReadToEnd();
+		Launcher.vl((stderr+"\nexit: "+p.ExitCode).Replace("\r","").Trim());
 		if (p.HasExited)
 			if (p.ExitCode != 0)
 				throw new Exception(stderr);
-		Launcher.vl(stderr);
 	}
 	public string[] List()
 	{
 		return List("*");
 	}
+	string ExeName => Path.GetFileName(exe);
+	bool is7z => ExeName.StartsWith("7z"); // MIGHT AS WELL
 	public string[] List(string filt)
 	{
 		string[] filts = SubstrExt.xf(filt);
@@ -70,7 +72,7 @@ public class ExtExt : IExtractor
 		t.Start();
 		//t.BeginErrorReadLine();
 		string[] list = t.StandardOutput.ReadToEnd().Replace("\r", "").Split(new char[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
-		if (Path.GetFileName(exe).StartsWith("7z"))
+		if (is7z)
 			list = list.Map<string>(s => s.Substring(53)); // 🤞
 		test(t);
 		return list;
@@ -86,7 +88,7 @@ public class ExtExt : IExtractor
 				UseShellExecute = false, CreateNoWindow = false,
 			}
 		};
-#if false
+#if true
 		Launcher.vl(x.StartInfo.FileName);
 		Launcher.vl(x.StartInfo.Arguments);
 #endif
@@ -94,7 +96,7 @@ public class ExtExt : IExtractor
 	}
 	public void Extract(string outdir, params string[] files)
 	{
-		Process x = xP(exe, insertFilts(xA, files.Map<string>(norm)));
+		Process x = xP(exe, insertFilts(xA, files.Map<string>(norm)).ReplaceWith("<d>" /* DOUBLE HACK */, (is7z ? "-o" : "") + outdir));
 		x.Start();
 		//x.BeginErrorReadLine();
 		x.BeginOutputReadLine();
@@ -126,19 +128,27 @@ public class ExtExt : IExtractor
 		if (string.IsNullOrEmpty(Launcher.where(exe)))
 			throw new Exception("Program not found in PATH or current directory: "+exe);
 		this.exe = exe;
-		this.tA = tA.ReplaceWith("<a>", i); this.xA = xA.ReplaceWith("<a>", i); this.pA = pA.ReplaceWith("<a>", i);
+		this.tA = tAb = tA.ReplaceWith("<a>", i);
+		this.xA = xAb = xA.ReplaceWith("<a>", i);
+		this.pA = pAb = pA.ReplaceWith("<a>", i);
 		Launcher.vl("initiating external extractor: <" + exe + ">");
+#if true // testing
 		foreach (string[] a in new string[][] { tA, xA, pA })
-			Launcher.vl(" >> "+SubstrExt.argify(a));
+			Launcher.vl(" >> " + SubstrExt.argify(a));
+#endif
 		if (List().Length < 1)
 			throw new InvalidDataException("No files found in zip: " + i);
 	}
+	string[] tAb, xAb, pAb; // im so stupid
 	public string Password
 	{
 		set
 		{
-			foreach (string[] _ in new string[][] { tA, xA, pA })
-			{
+			foreach (string[] _ in new string[][] {
+				(tA = (string[])tAb.Clone()), // just making sure templates don't get just trashed by multi use
+				(xA = (string[])xAb.Clone()), // most oblivious case: single guess from GHTCP SGH/TGH
+				(pA = (string[])pAb.Clone()), // edge case: multi threaded password testing?? (already forgot where i was going with this)
+			}) {
 				for (int i = 0; i < _.Length; i++)
 				{
 					if (!_[i].StartsWith("-p")) // kind of hack
@@ -149,25 +159,26 @@ public class ExtExt : IExtractor
 					break;
 				}
 			}
+			Extract("*"); // 7z and unrar DO NOT PROMPT FOR THE PASSWORD!!!, unless the header itself is encrypted i guess
 		}
 	}
 	public static string pblank = "-p\"\"";
-	public static readonly string[] // graciously, 7z and unrar prompts for/requires the password even when listing files and names aren't encrypted
-		z7_tA = new string[] { "l", pblank, "-ba", "--", "<a>", "<f>" }, // also HACK: .ReplaceWith(pblank, ...)
-		z7_xA = new string[] { "x", pblank, "-oao", "--", "<a>", "<f>" },
+	public static readonly string[]
+		z7_tA = new string[] { "l", pblank, "-ba", "--", "<a>", "<f>" },
+		z7_xA = new string[] { "x", pblank, "-y", "<d>", "--", "<a>", "<f>" },
 		z7_pA = new string[] { "x", pblank, "-so", "--", "<a>", "<f>" },
 		// -- i was having an aneurysm because cygwin and gnuwin32 were placed in front of system32 where i cant use windows tar, and i was using literal bsdtar.exe, kill me
 		bt_tA = new string[] { "-tf", "<a>", "--", "<f>" },
-		bt_xA = new string[] { "-xvf", "<a>", "--", "<f>" },
+		bt_xA = new string[] { "-xvf", "<a>", "-C", "<d>", "--", "<f>" },
 		bt_pA = new string[] { "-xOf", "<a>", "--", "<f>" },
 		// --
-		ur_tA = new string[] { "lb",   pblank, "--", "<a>", "<f>" },
-		ur_xA = new string[] { "-xvf", pblank, "--", "<a>", "<f>" },
-		ur_pA = new string[] { "p",    pblank, "-c-", "-ierr", "--", "<a>", "<f>" } // euuuuuughhhhhh //,
+		ur_tA = new string[] { "lb", pblank, "--", "<a>", "<f>" },
+		ur_xA = new string[] { "x",  pblank, "-ierr", "-y", "-o+", "--", "<a>", "<f>", "<d>" },
+		ur_pA = new string[] { "p",  pblank, "-ierr", "-c-", "--", "<a>", "<f>" } // euuuuuughhhhhh //,
 		//uz_tA = new string[] {  }, // zipinfo?, why even // because crazy
 		//uz_xA = new string[] {  },
 		//uz_pA = new string[] {  }
-		;
+		; // t = test, x = extract, p = pipe
 }
 public class SngExt : IExtractor
 {
@@ -186,27 +197,25 @@ public class SngExt : IExtractor
 	{
 		Regex[] filts = SubstrExt.xw(filt);
 		foreach (Sng.File f in sng.fl)
-		{
 			foreach (Regex fi in filts)
 				if (fi.IsMatch(f.n))
 				{
 					cb(f);
 					break;
 				}
-		}
 	}
 	public void Extract(string outdir, string[] files)
 	{
 		ForEach(new string[] { "*" }, fn => {
-			if (Array.IndexOf(files, fn) < 0)
+			if (Array.IndexOf(files, fn.n) < 0)
 				return;
-			File.WriteAllBytes(outdir + '\\' + fn, fn.d);
+			File.WriteAllBytes(Path.Combine(outdir, fn.n), fn.d);
 		});
 	}
 	public byte[] Extract(string file)
 	{
 		foreach (Sng.File f in sng.fl)
-			if (f.n == file)
+			if (f.n.ToLower() == file.ToLower())
 				return f.d;
 		return null;
 	}
@@ -214,6 +223,14 @@ public class SngExt : IExtractor
 	public SngExt(string f)
 	{
 		sng = Sng.Load(f);
+	}
+
+	public void GenerateINI(Stream o) {
+		StreamWriter tw = new StreamWriter(o);
+		tw.WriteLine("[song]");
+		foreach (string key in sng.m.Keys)
+			tw.WriteLine(key + '=' + sng.m[key]);
+		tw.Dispose();
 	}
 }
 public class ZipExt : IExtractor
@@ -230,7 +247,13 @@ public class ZipExt : IExtractor
 	public string[] List(string filt)
 	{
 		List<string> files = new List<string>();
-		ForEach(SubstrExt.xf(filt), fn => files.Add(fn.Name));
+		ForEach(SubstrExt.xf(filt), f => files.Add(f.
+#if !USE_SZL
+			FileName
+#else
+			Name
+#endif
+		));
 		return files.ToArray();
 	}
 	public void ForEach(string[] filt, Action<ZipEntry> cb)
@@ -239,8 +262,13 @@ public class ZipExt : IExtractor
 		foreach (ZipEntry f in zip)
 		{
 			foreach (Regex fi in filts)
-				if (fi.IsMatch(f.Name))
-				{
+				if (fi.IsMatch(f.
+#if !USE_SZL
+					FileName
+#else
+					Name
+#endif
+				)) {
 					cb(f);
 					break;
 				}
@@ -248,9 +276,27 @@ public class ZipExt : IExtractor
 	}
 	public void Extract(string outdir, string[] files)
 	{
-		ForEach(files, fn => {
-			string isol = Path.Combine(outdir, Path.GetDirectoryName(fn.Name)); Directory.CreateDirectory(isol);
-			Stream s = zip.GetInputStream(fn), o = File.Open(Path.Combine(isol, Path.GetFileName(fn.Name)), FileMode.Create);
+		ForEach(files, f => {
+			string isol = Path.Combine(outdir, Path.GetDirectoryName(f.
+#if !USE_SZL
+				FileName
+#else
+				Name
+#endif
+			)); Directory.CreateDirectory(isol);
+			Stream s =
+#if USE_SZL
+				zip.GetInputStream(f)
+#else
+				f.OpenReader()
+#endif
+				, o = File.Open(Path.Combine(isol, Path.GetFileName(f.
+#if !USE_SZL
+					FileName
+#else
+					Name
+#endif
+				)), FileMode.Create);
 			s.CopyTo(o);
 			o.Dispose();
 			s.Dispose();
@@ -258,7 +304,12 @@ public class ZipExt : IExtractor
 	}
 	public byte[] Extract(string file)
 	{
-		Stream s = zip.GetInputStream(zip.GetEntry(file.Replace('/', '\\'/*concerned about this*/)));
+		Stream s =
+#if USE_SZL
+			zip.GetInputStream(zip.GetEntry(file.Replace('/', '\\'/*concerned about this*/)));
+#else
+			zip[file.Replace('\\', '/')].OpenReader();
+#endif
 		MemoryStream o = new MemoryStream(); s.CopyTo(o); s.Dispose(); return o.ToArray();
 	}
 	public string Password
@@ -266,23 +317,43 @@ public class ZipExt : IExtractor
 		set
 		{
 			bool locked = false;
-			foreach (ZipEntry e in zip) {
-				if (!(locked = e.IsCrypted))
+			foreach (ZipEntry e in zip)
+			{
+				Launcher.vl(e.
+#if !USE_SZL
+					FileName
+#else
+					Name
+#endif
+				);
+				if (!(locked = e.
+#if !USE_SZL
+					UsesEncryption
+#else
+					IsCrypted
+#endif
+				))
 					continue; // the real question now about which is faster: `continue` short circuit or run to the very end of the block
 				break;
 			}
 			if (!locked)
 				return;
 			zip.Password = value;
+#if USE_SZL
 			Stream dummy = zip.GetInputStream(0);
 			// guessing index zero is the first file available :/
 			// and that it throws if password is incorrect
 			dummy.Close();
+#else
+			// ???????????????
+			Stream dummy = new MemoryStream();
+			zip[0].Extract(dummy);
+			dummy.Close();
+#endif
 			// Contains("decrypt")
 		}
 	}
-	public ZipExt(string input) : this(input, null) { }
-	public ZipExt(string i, string p)
+	public ZipExt(string i)
 	{
 		zip =
 #if !USE_SZL
@@ -291,55 +362,57 @@ public class ZipExt : IExtractor
 			new ZipFile
 #endif
 		(i);
-		Launcher.vl("log.zip: " + i);
-		bool unlocked = false;
+		//Launcher.vl("log.zip: " + i);
+		//bool unlocked = false;
 #if !USE_SZL
-		// DO LATER, DNZ SOURCE ISN'T LOADING IN RIGHT NOW FOR SOME REASON
-#else
-		unlocked = true;
-		
-		// should handle this pseudo brute force somewhat externally
+		zip.ExtractExistingFile = ExtractExistingFileAction.OverwriteSilently;
+#endif
+	}
+	// kind of useless, thinking this over again
+//	public ZipExt(string i, string p) : this(i)
+//	{
+//#if !USE_SZL
+//		Password = p; // stupid DNZ doesn't gate extraction with an exception if the password is wrong or isn't supplied at all
+//#endif
+//	}
+}
 #if false
-		string pass = "";
-		if (locked)
-		{
-			Launcher.vl("Password protected, testing GHTCP passwords");
-			for (int pi = -1; pi < 2 /*passwords.Length*/; pi++)
-			{
-				try
-				{
-					if (p == null && pi == -1)
-						continue;
-					pass = zip.Password = pi == -1 ? p : passwords[pi];
-					//Launcher.vl("-- "+pass);
-					Stream dummy = zip.GetInputStream(0);
-					// guessing index zero is the first file available :/
-					// and that it throws if password is incorrect
-					dummy.Close();
-					unlocked = true;
-					break; // breaking through try, perturbing... // LOL banger comment - t. future me
-				}
-				catch { }
-			}
-			if (!unlocked)
-			{
-				throw new Exception("Couldn't unlock ZIP using GHTCP passwords");
-				// TODO: password dialog
-			}
-		}
-		else
-			Launcher.vl("No password");
-#endif
-
-		if (unlocked)
-#endif
-		{
-#if !USE_SZL
+// :((((((((((
+public class FSExt : IExtractor
+{
+	DirectoryInfo di;
+	IEnumerable<FileInfo> it => di.EnumerateFiles("*", SearchOption.AllDirectories); // ...
+	string rel(FileInfo f) => f.FullName.Replace(di.FullName.TrimEnd(sep) + sep, "");
+	static readonly char sep = Path.DirectorySeparatorChar;
+	public string[] List() => List("*");
+	public string[] List(string f) => di.GetFiles(f).Map(fi => fi.Name);
+	public FileInfo Find(string file)
+	{
+		foreach (FileInfo f in it)
+			if (rel(f).ToLower() == file.ToLower()) // i dont know what im doing here now
+				return f;
+#if false
+		throw new FileNotFoundException("File "+file+" not found in "+di.FullName);
 #else
-			// forgot/dont know what to do here
+		return null;
 #endif
+	}
+	public byte[] Extract(string file) => File.ReadAllBytes(Find(file).FullName);
+	public void Extract(string outdir, string[] files)
+	{
+		foreach (string f in files)
+		{
+			string ff = f.Replace('/', '\\');
+			FileInfo fi = Find(ff);
+			fi.CopyTo(Path.Combine(outdir, rel(fi)));
 		}
 	}
+	public FSExt(string d)
+	{
+		di = new DirectoryInfo(d);
+		if (!di.Exists)
+			throw new DirectoryNotFoundException();
+	}
+	public string Password { set { } }
 }
-
-
+#endif
