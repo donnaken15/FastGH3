@@ -268,41 +268,14 @@
     <Compile Include="..\..\dependencies\SharpZipLib\src\Zip\Compression\Deflater.cs">
       <Link>Zip\SZL\Zip\Compression\Deflater.cs</Link>
     </Compile>
-    <Compile Include="..\..\dependencies\SharpZipLib\src\Zip\Compression\DeflaterConstants.cs">
-      <Link>Zip\SZL\Zip\Compression\DeflaterConstants.cs</Link>
-    </Compile>
-    <Compile Include="..\..\dependencies\SharpZipLib\src\Zip\Compression\DeflaterEngine.cs">
-      <Link>Zip\SZL\Zip\Compression\DeflaterEngine.cs</Link>
-    </Compile>
-    <Compile Include="..\..\dependencies\SharpZipLib\src\Zip\Compression\DeflaterHuffman.cs">
-      <Link>Zip\SZL\Zip\Compression\DeflaterHuffman.cs</Link>
-    </Compile>
-    <Compile Include="..\..\dependencies\SharpZipLib\src\Zip\Compression\DeflaterPending.cs">
-      <Link>Zip\SZL\Zip\Compression\DeflaterPending.cs</Link>
-    </Compile>
     <Compile Include="..\..\dependencies\SharpZipLib\src\Zip\Compression\Inflater.cs">
       <Link>Zip\SZL\Zip\Compression\Inflater.cs</Link>
-    </Compile>
-    <Compile Include="..\..\dependencies\SharpZipLib\src\Zip\Compression\InflaterDynHeader.cs">
-      <Link>Zip\SZL\Zip\Compression\InflaterDynHeader.cs</Link>
-    </Compile>
-    <Compile Include="..\..\dependencies\SharpZipLib\src\Zip\Compression\InflaterHuffmanTree.cs">
-      <Link>Zip\SZL\Zip\Compression\InflaterHuffmanTree.cs</Link>
-    </Compile>
-    <Compile Include="..\..\dependencies\SharpZipLib\src\Zip\Compression\PendingBuffer.cs">
-      <Link>Zip\SZL\Zip\Compression\PendingBuffer.cs</Link>
     </Compile>
     <Compile Include="..\..\dependencies\SharpZipLib\src\Zip\Compression\Streams\DeflaterOutputStream.cs">
       <Link>Zip\SZL\Zip\Compression\Streams\DeflaterOutputStream.cs</Link>
     </Compile>
     <Compile Include="..\..\dependencies\SharpZipLib\src\Zip\Compression\Streams\InflaterInputStream.cs">
       <Link>Zip\SZL\Zip\Compression\Streams\InflaterInputStream.cs</Link>
-    </Compile>
-    <Compile Include="..\..\dependencies\SharpZipLib\src\Zip\Compression\Streams\OutputWindow.cs">
-      <Link>Zip\SZL\Zip\Compression\Streams\OutputWindow.cs</Link>
-    </Compile>
-    <Compile Include="..\..\dependencies\SharpZipLib\src\Zip\Compression\Streams\StreamManipulator.cs">
-      <Link>Zip\SZL\Zip\Compression\Streams\StreamManipulator.cs</Link>
     </Compile>
     <None Include="..\..\dependencies\SharpZipLib\src\Zip\FastZip.cs">
       <Link>Zip\SZL\Zip\FastZip.cs</Link>

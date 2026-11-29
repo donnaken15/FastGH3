@@ -23,57 +23,58 @@ static class SubstrExt
 	//public static bool HasParentheses(this string v) {
 	//	return v.StartsWith("(") && v.EndsWith(")");
 	//}
-
-	public static string Between(this string v, string a, string b)
-	{
-		int posA = v.IndexOf(a);
-		int posB = v.LastIndexOf(b);
-		if (posA == -1)
-		{
-			return "";
-		}
-		if (posB == -1)
-		{
-			return "";
-		}
-		int adjustedPosA = posA + a.Length;
-		if (adjustedPosA >= posB)
-		{
-			return "";
-		}
-		return v.Substring(adjustedPosA, posB - adjustedPosA);
-	}
-
-	/// <summary>
-	/// Get string value after [first] a.
-	/// </summary>
-	public static string Before(this string v, string a)
-	{
-		int posA = v.IndexOf(a);
-		if (posA == -1)
-		{
-			return "";
-		}
-		return v.Substring(0, posA);
-	}
-
-	/// <summary>
-	/// Get string value after [last] a.
-	/// </summary>
-	public static string After(this string v, string a)
-	{
-		int posA = v.LastIndexOf(a);
-		if (posA == -1)
-		{
-			return "";
-		}
-		int adjustedPosA = posA + a.Length;
-		if (adjustedPosA >= v.Length)
-		{
-			return "";
-		}
-		return v.Substring(adjustedPosA);
-	}
+	
+	// becoming junk now
+	//public static string Between(this string v, string a, string b)
+	//{
+	//	int posA = v.IndexOf(a);
+	//	int posB = v.LastIndexOf(b);
+	//	if (posA == -1)
+	//	{
+	//		return "";
+	//	}
+	//	if (posB == -1)
+	//	{
+	//		return "";
+	//	}
+	//	int adjustedPosA = posA + a.Length;
+	//	if (adjustedPosA >= posB)
+	//	{
+	//		return "";
+	//	}
+	//	return v.Substring(adjustedPosA, posB - adjustedPosA);
+	//}
+	//
+	///// <summary>
+	///// Get string value after [first] a.
+	///// </summary>
+	//public static string Before(this string v, string a)
+	//{
+	//	int posA = v.IndexOf(a);
+	//	if (posA == -1)
+	//	{
+	//		return "";
+	//	}
+	//	return v.Substring(0, posA);
+	//}
+	//
+	///// <summary>
+	///// Get string value after [last] a.
+	///// </summary>
+	//public static string After(this string v, string a)
+	//{
+	//	int posA = v.LastIndexOf(a);
+	//	if (posA == -1)
+	//	{
+	//		return "";
+	//	}
+	//	int adjustedPosA = posA + a.Length;
+	//	if (adjustedPosA >= v.Length)
+	//	{
+	//		return "";
+	//	}
+	//	return v.Substring(adjustedPosA);
+	//}
 	
 	// new stuff
 	// wrote this entirely before compiling and winged it, gadang yoloswag 420 blaze it
@@ -107,11 +108,11 @@ static class SubstrExt
 	// since im writing all this convoluted condensed crap
 	// probably took 5 T&E builds, because im dumb
 	public static Regex[] xw(string[] filts) { // array from xf, or plain string with valid chars including asterisk for wildcard
-		return filts.Map(f=>(f.Split('*').Map<string>(p=>Regex.Escape(p)))).Map(ps => { // my god
+		return filts.Map(f=>(f.Split('*').Map<string>(Regex.Escape))).Map(ps => { // my god
 			foreach (string part in ps)
 				if (part.IndexOfAny(inv_chars) >= 0)
 					throw new Exception("Invalid character(s) in part of path filter: " + part + ", full: (( " + string.Join(" <|> ", ps) + " ))");
-			return new Regex(string.Join(".*", ps), RegexOptions.Singleline);
+			return new Regex('^'+string.Join(".*", ps)+'$', RegexOptions.Singleline);
 		});
 	}
 	public static Regex[] xw(string filt) => xw(new string[] { filt });

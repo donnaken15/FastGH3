@@ -10,7 +10,7 @@
     <FallbackCulture>en-US</FallbackCulture>
     <VerifyUploadedFiles>false</VerifyUploadedFiles>
     <ProjectView>ProjectFiles</ProjectView>
-    <StartArguments>-settings</StartArguments>
+    <StartArguments>"E:\charting\songs\unknown\notes.mid"</StartArguments>
     <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
     <StartAction>Project</StartAction>
     <StartProgram>C:\Program Files (x86)\FastGH3\FastGH3.exe</StartProgram>

@@ -26,6 +26,7 @@ partial class settings
 			this.dfLabel = new System.Windows.Forms.Label();
 			this.crLink = new System.Windows.Forms.LinkLabel();
 			this.tt = new System.Windows.Forms.ToolTip(this.components);
+			this.openqbconf = new System.Windows.Forms.Button();
 			this.speed = new System.Windows.Forms.NumericUpDown();
 			this.part = new System.Windows.Forms.ComboBox();
 			this.replay = new System.Windows.Forms.Button();
@@ -38,7 +39,6 @@ partial class settings
 			this.setbgimg = new System.Windows.Forms.Button();
 			this.bImg = new System.Windows.Forms.PictureBox();
 			this.dCtrl = new System.Windows.Forms.NumericUpDown();
-			this.aqlvl_ = new System.Windows.Forms.NumericUpDown();
 			this.ctmpb = new System.Windows.Forms.Button();
 			this.res = new System.Windows.Forms.ComboBox();
 			this.MaxN = new System.Windows.Forms.NumericUpDown();
@@ -73,7 +73,6 @@ partial class settings
 			((System.ComponentModel.ISupportInitialize)(this.RTnoi)).BeginInit();
 			((System.ComponentModel.ISupportInitialize)(this.bImg)).BeginInit();
 			((System.ComponentModel.ISupportInitialize)(this.dCtrl)).BeginInit();
-			((System.ComponentModel.ISupportInitialize)(this.aqlvl_)).BeginInit();
 			((System.ComponentModel.ISupportInitialize)(this.MaxN)).BeginInit();
 			((System.ComponentModel.ISupportInitialize)(this.maxFPS)).BeginInit();
 			this.tPanel.SuspendLayout();
@@ -187,6 +186,18 @@ partial class settings
 			this.tt.ToolTipTitle = "About this setting";
 			this.tt.UseAnimation = false;
 			this.tt.UseFading = false;
+			// 
+			// openqbconf
+			// 
+			this.openqbconf.FlatStyle = System.Windows.Forms.FlatStyle.System;
+			this.openqbconf.Location = new System.Drawing.Point(105, 145);
+			this.openqbconf.Name = "openqbconf";
+			this.openqbconf.Size = new System.Drawing.Size(97, 19);
+			this.openqbconf.TabIndex = 51;
+			this.openqbconf.Text = "QB Overrides";
+			this.tt.SetToolTip(this.openqbconf, "Modify QB config.");
+			this.openqbconf.UseVisualStyleBackColor = true;
+			this.openqbconf.Visible = false;
 			// 
 			// speed
 			// 
@@ -345,37 +356,6 @@ partial class settings
 			this.dCtrl.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
 			this.dCtrl.ValueChanged += new System.EventHandler(this.dCtrlUpd);
 			// 
-			// aqlvl_
-			// 
-			this.aqlvl_.Enabled = false;
-			this.aqlvl_.Increment = new decimal(new int[] {
-            8,
-            0,
-            0,
-            0});
-			this.aqlvl_.Location = new System.Drawing.Point(165, 466);
-			this.aqlvl_.Maximum = new decimal(new int[] {
-            256,
-            0,
-            0,
-            0});
-			this.aqlvl_.Minimum = new decimal(new int[] {
-            96,
-            0,
-            0,
-            0});
-			this.aqlvl_.Name = "aqlvl_";
-			this.aqlvl_.Size = new System.Drawing.Size(59, 20);
-			this.aqlvl_.TabIndex = 44;
-			this.aqlvl_.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
-			this.aqlvl_.Value = new decimal(new int[] {
-            128,
-            0,
-            0,
-            0});
-			this.aqlvl_.Visible = false;
-			this.aqlvl_.ValueChanged += new System.EventHandler(this.cAQ);
-			// 
 			// ctmpb
 			// 
 			this.ctmpb.FlatStyle = System.Windows.Forms.FlatStyle.System;
@@ -467,7 +447,30 @@ partial class settings
 			this.tLb.CheckOnClick = true;
 			this.tLb.FormattingEnabled = true;
 			this.tLb.IntegralHeight = false;
-			this.tLb.Items.AddRange(Launcher.tB);
+			this.tLb.Items.AddRange(new object[] {
+            "Song caching",
+            "Verbose logging",
+            "Preserve log",
+            "Disable Vsync",
+            "No startup message",
+            "Exit on song end",
+            "Debug menu",
+            "Autostart",
+            "Windowed",
+            "Borderless",
+            "No intro",
+            "No particles",
+            "No fail",
+            "No HUD",
+            "FC mode",
+            "Easy expert",
+            "Precision",
+            "Performance",
+            "Disable shake",
+            "Background video",
+            "Hide hit gems",
+            "Early sustain activation",
+            "No note streak notif"});
 			this.tLb.Location = new System.Drawing.Point(7, 167);
 			this.tLb.Name = "tLb";
 			this.tLb.Size = new System.Drawing.Size(149, 275);
@@ -740,9 +743,9 @@ partial class settings
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.ClientSize = new System.Drawing.Size(280, 476);
+			this.Controls.Add(this.openqbconf);
 			this.Controls.Add(this.modsbtn);
 			this.Controls.Add(this.vlbl);
-			this.Controls.Add(this.aqlvl_);
 			this.Controls.Add(this.mode);
 			this.Controls.Add(this.modelbl);
 			this.Controls.Add(this.dCtrl);
@@ -786,7 +789,6 @@ partial class settings
 			((System.ComponentModel.ISupportInitialize)(this.RTnoi)).EndInit();
 			((System.ComponentModel.ISupportInitialize)(this.bImg)).EndInit();
 			((System.ComponentModel.ISupportInitialize)(this.dCtrl)).EndInit();
-			((System.ComponentModel.ISupportInitialize)(this.aqlvl_)).EndInit();
 			((System.ComponentModel.ISupportInitialize)(this.MaxN)).EndInit();
 			((System.ComponentModel.ISupportInitialize)(this.maxFPS)).EndInit();
 			this.tPanel.ResumeLayout(false);
@@ -835,7 +837,6 @@ partial class settings
 	private PictureBox bImg;
 	private OpenFileDialog selImg;
 	private Label kbpslbl;
-	private NumericUpDown aqlvl_;
 	private Label aqlbl;
 	private Label vlbl;
 	private Label dCtrlLBL;
@@ -848,4 +849,5 @@ partial class settings
 	private CheckBox fCSCbx;
 	private Label fChLbl;
 	private CheckBox fChCbx;
+	private Button openqbconf;
 }

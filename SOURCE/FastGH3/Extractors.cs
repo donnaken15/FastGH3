@@ -339,17 +339,16 @@ public class ZipExt : IExtractor
 			if (!locked)
 				return;
 			zip.Password = value;
+			Stream dummy =
 #if USE_SZL
-			Stream dummy = zip.GetInputStream(0);
+				zip.GetInputStream(0);
 			// guessing index zero is the first file available :/
 			// and that it throws if password is incorrect
-			dummy.Close();
 #else
-			// ???????????????
-			Stream dummy = new MemoryStream();
-			zip[0].Extract(dummy);
-			dummy.Close();
+				new MemoryStream(); // ???????????????
+			zip[0].Extract(dummy); // UNLESS YOU'RE DINO CHIESA
 #endif
+			dummy.Close();
 			// Contains("decrypt")
 		}
 	}

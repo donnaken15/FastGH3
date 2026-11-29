@@ -19,7 +19,7 @@ public partial class songcache : Form
 			foreach (string s in Launcher.sn(i))
 			{
 				if (File.Exists(folder + s) &&
-					File.Exists(folder + Launcher.ini(s, "Audio", 0.ToString("X16"), 32, i).Substring(0, 16)))
+					File.Exists(folder + Launcher.ini(s, "Audio", 0.ToString("X16"), 13 * 2, i).Substring(0, 13)))
 				{
 					newRow = new DataGridViewRow();
 					newRow.CreateCells(c,
@@ -29,7 +29,7 @@ public partial class songcache : Form
 						fs(new FileInfo(folder + s).Length +
 							new FileInfo(folder +
 							//                                         why
-							Launcher.ini(s, "Audio", 0.ToString("X16"), 32, i)).Length),
+							Launcher.ini(s, "Audio", 0.ToString("X16"), 13 * 2, i)).Length),
 						Launcher.ini(s, "Length", "00:00", 10, i),
 						"Play"
 						);

@@ -42,7 +42,6 @@
     <UseVSHostingProcess>false</UseVSHostingProcess>
     <DebugSymbols>true</DebugSymbols>
     <DebugType>pdbonly</DebugType>
-    <Optimize>True</Optimize>
     <FileAlignment>512</FileAlignment>
     <SourceRevisionId>build$([System.DateTime]::UtcNow.ToString("yyyyMMddHHmmss"))</SourceRevisionId>
     <StartupObject>Launcher</StartupObject>
@@ -54,7 +53,6 @@
     <RunCodeAnalysis>False</RunCodeAnalysis>
     <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
     <BaseIntermediateOutputPath>obj\</BaseIntermediateOutputPath>
-    <Optimize>true</Optimize>
     <SourceAnalysisOverrideSettingsFile>C:\Users\Owner\AppData\Roaming\ICSharpCode/SharpDevelop4\Settings.SourceAnalysis</SourceAnalysisOverrideSettingsFile>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'SharpZipLib'">
@@ -186,59 +184,9 @@
     <Compile Include="..\dependencies\DotNetZip\Zip\ZipSegmentedStream.cs">
       <Link>deps\Zip\DNZ\Zip\ZipSegmentedStream.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\DotNetZip\Zlib\Deflate.cs">
-      <Link>deps\Zip\DNZ\Zlib\Deflate.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\DotNetZip\Zlib\DeflateStream.cs">
-      <Link>deps\Zip\DNZ\Zlib\DeflateStream.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\DotNetZip\Zlib\GZipStream.cs">
-      <Link>deps\Zip\DNZ\Zlib\GZipStream.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\DotNetZip\Zlib\Inflate.cs">
-      <Link>deps\Zip\DNZ\Zlib\Inflate.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\DotNetZip\Zlib\InfTree.cs">
-      <Link>deps\Zip\DNZ\Zlib\InfTree.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\DotNetZip\Zlib\ParallelDeflateOutputStream.cs">
-      <Link>deps\Zip\DNZ\Zlib\ParallelDeflateOutputStream.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\DotNetZip\Zlib\Tree.cs">
-      <Link>deps\Zip\DNZ\Zlib\Tree.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\DotNetZip\Zlib\Zlib.cs">
-      <Link>deps\Zip\DNZ\Zlib\Zlib.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\DotNetZip\Zlib\ZlibBaseStream.cs">
-      <Link>deps\Zip\DNZ\Zlib\ZlibBaseStream.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\DotNetZip\Zlib\ZlibCodec.cs">
-      <Link>deps\Zip\DNZ\Zlib\ZlibCodec.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\DotNetZip\Zlib\ZlibConstants.cs">
-      <Link>deps\Zip\DNZ\Zlib\ZlibConstants.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\DotNetZip\Zlib\ZlibStream.cs">
-      <Link>deps\Zip\DNZ\Zlib\ZlibStream.cs</Link>
-    </Compile>
+    <Compile Include="deps\Zip\stubs\DnzZlib.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(Configuration)' == 'SharpZipLib'">
-    <Compile Include="..\dependencies\SharpZipLib\src\BZip2\BZip2.cs">
-      <Link>deps\Zip\SZL\BZip2\BZip2.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\BZip2\BZip2Constants.cs">
-      <Link>deps\Zip\SZL\BZip2\BZip2Constants.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\BZip2\BZip2Exception.cs">
-      <Link>deps\Zip\SZL\BZip2\BZip2Exception.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\BZip2\BZip2InputStream.cs">
-      <Link>deps\Zip\SZL\BZip2\BZip2InputStream.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\BZip2\BZip2OutputStream.cs">
-      <Link>deps\Zip\SZL\BZip2\BZip2OutputStream.cs</Link>
-    </Compile>
     <Compile Include="..\dependencies\SharpZipLib\src\Checksums\Adler32.cs">
       <Link>deps\Zip\SZL\Checksums\Adler32.cs</Link>
     </Compile>
@@ -281,56 +229,11 @@
     <Compile Include="..\dependencies\SharpZipLib\src\Encryption\ZipAESTransform.cs">
       <Link>deps\Zip\SZL\Encryption\ZipAESTransform.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\GZip\GZIPConstants.cs">
-      <Link>deps\Zip\SZL\GZip\GZIPConstants.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\GZip\GZipException.cs">
-      <Link>deps\Zip\SZL\GZip\GZipException.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\GZip\GzipInputStream.cs">
-      <Link>deps\Zip\SZL\GZip\GzipInputStream.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\GZip\GzipOutputStream.cs">
-      <Link>deps\Zip\SZL\GZip\GzipOutputStream.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\Zip\Compression\Deflater.cs">
-      <Link>deps\Zip\SZL\Zip\Compression\Deflater.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\Zip\Compression\DeflaterConstants.cs">
-      <Link>deps\Zip\SZL\Zip\Compression\DeflaterConstants.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\Zip\Compression\DeflaterEngine.cs">
-      <Link>deps\Zip\SZL\Zip\Compression\DeflaterEngine.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\Zip\Compression\DeflaterHuffman.cs">
-      <Link>deps\Zip\SZL\Zip\Compression\DeflaterHuffman.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\Zip\Compression\DeflaterPending.cs">
-      <Link>deps\Zip\SZL\Zip\Compression\DeflaterPending.cs</Link>
-    </Compile>
     <Compile Include="..\dependencies\SharpZipLib\src\Zip\Compression\Inflater.cs">
       <Link>deps\Zip\SZL\Zip\Compression\Inflater.cs</Link>
     </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\Zip\Compression\InflaterDynHeader.cs">
-      <Link>deps\Zip\SZL\Zip\Compression\InflaterDynHeader.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\Zip\Compression\InflaterHuffmanTree.cs">
-      <Link>deps\Zip\SZL\Zip\Compression\InflaterHuffmanTree.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\Zip\Compression\PendingBuffer.cs">
-      <Link>deps\Zip\SZL\Zip\Compression\PendingBuffer.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\Zip\Compression\Streams\DeflaterOutputStream.cs">
-      <Link>deps\Zip\SZL\Zip\Compression\Streams\DeflaterOutputStream.cs</Link>
-    </Compile>
     <Compile Include="..\dependencies\SharpZipLib\src\Zip\Compression\Streams\InflaterInputStream.cs">
       <Link>deps\Zip\SZL\Zip\Compression\Streams\InflaterInputStream.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\Zip\Compression\Streams\OutputWindow.cs">
-      <Link>deps\Zip\SZL\Zip\Compression\Streams\OutputWindow.cs</Link>
-    </Compile>
-    <Compile Include="..\dependencies\SharpZipLib\src\Zip\Compression\Streams\StreamManipulator.cs">
-      <Link>deps\Zip\SZL\Zip\Compression\Streams\StreamManipulator.cs</Link>
     </Compile>
     <None Include="..\dependencies\SharpZipLib\src\Zip\FastZip.cs">
       <Link>deps\Zip\SZL\Zip\FastZip.cs</Link>
@@ -374,6 +277,7 @@
     <Compile Include="..\dependencies\SharpZipLib\src\SharpZipBaseException.cs">
       <Link>deps\Zip\SZL\SharpZipBaseException.cs</Link>
     </Compile>
+    <Compile Include="deps\Zip\stubs\SzlCompress.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\dependencies\QueenBee\QueenBeeParser\BinaryEndianReader.cs">

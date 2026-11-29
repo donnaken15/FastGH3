@@ -21,6 +21,7 @@ SoX  devs        - SoX, decoder
 RealNetworks     \
 Miak Merten      - Helix MP3 encoder
 media-autobuild-suite
+Audacity
 paint.net
 FileOptimizer
 Guitar Hero SDK
@@ -34,3 +35,4 @@ Activision       \
 RedOctane        \
 Neversoft        \
 Aspyr            - Original game, assets, copyright
+You              - The player playing this, you're so epic

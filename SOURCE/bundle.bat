@@ -22,9 +22,6 @@ echo.Portable version>>tmp.txt
 echo.Downloaded from https://github.com/donnaken15/FastGH3>>tmp.txt
 echo.More information at https://donnaken15.com/FastGH3>>tmp.txt
 echo.------------------------------------------------------>>tmp.txt
-echo.To play the built-in song, simply launch>>tmp.txt
-echo.game.exe if you haven^'t played another one yet.>>tmp.txt
-echo.------------------------------------------------------>>tmp.txt
 echo.While it^'s possible to play this exclusively from a>>tmp.txt
 echo.ZIP file, though settings would get saved to it, it>>tmp.txt
 echo.is still recommended to extract this somewhere.>>tmp.txt
